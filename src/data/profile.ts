@@ -14,7 +14,7 @@ export const profile = {
   stack: ['Python', 'Odoo', 'PostgreSQL', 'JavaScript', 'TypeScript', 'Android', 'API Mercado Libre', 'API Tienda Nube', 'Linux', 'Docker', 'Git'], // TODO: confirmar
   links: {
     github: 'https://github.com/ezetarsi',
-    linkedin: '', // TODO
+    linkedin: 'https://www.linkedin.com/in/ezequiel-tarsitano/',
     email: 'tarsitano.ezequiel@hotmail.com',
     // Formato internacional para wa.me (celular AR: 54 9 + área + número)
     whatsapp: '5491138824624',

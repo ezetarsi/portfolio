@@ -108,7 +108,12 @@ const hasPersonal = projects.some((p) => p.scope === 'personal');
           Escribime a <a href={`mailto:${profile.links.email}`}>{profile.links.email}</a>
           {profile.links.whatsapp && (
             <>
-              {' '}o por <a href={`https://wa.me/${profile.links.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a>
+              , por <a href={`https://wa.me/${profile.links.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a>
+            </>
+          )}
+          {profile.links.linkedin && (
+            <>
+              {' '}o por <a href={profile.links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
             </>
           )}.
         </p>
