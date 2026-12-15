@@ -152,7 +152,8 @@ const script: [string, number][] = [
   ['<span class="w">WARN</span> field x_legacy deprecated, skipping', 350],
   ['<span class="d">INFO</span> running tests: 48 tests', 800],
   ['<span class="ok">✓ 48 passed</span> <span class="d">in 6.42s</span>', 400],
-  ['<span class="ok">✓ Deploy OK</span> · servicio reiniciado', 1800],
+  ['<span class="ok">✓ Deploy OK</span> · servicio reiniciado', 400],
+  ['<span class="c">⏱ de commit a testing en 2m 48s</span>', 1800],
 ];
 const terminal: Animator = async ({ root, wait, alive }) => {
   const out = $(root, '.pt-out');

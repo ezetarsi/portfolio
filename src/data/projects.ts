@@ -47,7 +47,7 @@ export const projects: Project[] = [
   {
     slug: 'deploy-bot',
     title: 'Deploy automatizado',
-    summary: 'Pipeline que hace pull, actualiza módulos y corre tests en el servidor con un solo comando.',
+    summary: 'Automatización de deploys que acorta los tiempos de entrega: cada cambio llega al servidor actualizado y testeado, sin pasos manuales.',
     scope: 'personal',
     tags: ['Bash', 'CI/CD', 'Linux'],
     preview: 'terminal',
