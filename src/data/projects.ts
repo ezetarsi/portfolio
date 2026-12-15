@@ -20,7 +20,7 @@ export const projects: Project[] = [
   {
     slug: 'dashboard-ventas',
     title: 'Dashboard comercial',
-    summary: 'KPIs de ventas en tiempo real por canal, cliente y producto, conectados directo al ERP.',
+    summary: 'Ventas por canal, cliente y producto, leídas directo de Odoo y actualizadas en el momento.',
     scope: 'sebigus',
     tags: ['Odoo', 'PostgreSQL', 'Charts'],
     preview: 'dashboard',
@@ -29,7 +29,7 @@ export const projects: Project[] = [
   {
     slug: 'picking-deposito',
     title: 'App de picking',
-    summary: 'Escaneo de productos en depósito con validación de pedidos y control de stock al instante.',
+    summary: 'Para armar pedidos en el depósito escaneando cada producto. Si algo no coincide con el pedido, avisa antes de despachar.',
     scope: 'sebigus',
     tags: ['Mobile', 'Barcode', 'Odoo'],
     preview: 'scanner',
@@ -38,7 +38,7 @@ export const projects: Project[] = [
   {
     slug: 'pedidos-b2b',
     title: 'Portal de pedidos B2B',
-    summary: 'Clientes mayoristas cargan pedidos, siguen el estado y descargan facturas sin llamar a nadie.',
+    summary: 'Los clientes mayoristas cargan sus pedidos, ven en qué estado está cada uno y bajan sus facturas.',
     scope: 'sebigus',
     tags: ['Web', 'API', 'Odoo'],
     preview: 'orders',
@@ -46,8 +46,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'deploy-bot',
-    title: 'Deploy automatizado',
-    summary: 'Automatización de deploys que acorta los tiempos de entrega: cada cambio llega al servidor actualizado y testeado, sin pasos manuales.',
+    title: 'Deploys automáticos',
+    summary: 'Automaticé el ciclo de deploy (pull, actualización de módulos y tests) y eso me baja mucho los tiempos de entrega de cada proyecto.',
     scope: 'personal',
     tags: ['Bash', 'CI/CD', 'Linux'],
     preview: 'terminal',
@@ -56,7 +56,7 @@ export const projects: Project[] = [
   {
     slug: 'asistente-ia',
     title: 'Asistente con IA',
-    summary: 'Chat que responde consultas de stock, precios y estado de pedidos usando datos del ERP.',
+    summary: 'Un chat que contesta stock, precios y estado de pedidos consultando el ERP.',
     scope: 'personal',
     tags: ['LLM', 'Python', 'API'],
     preview: 'chat',
@@ -65,7 +65,7 @@ export const projects: Project[] = [
   {
     slug: 'tablero-tareas',
     title: 'Tablero de proyectos',
-    summary: 'Kanban liviano para seguir tareas del equipo con estados, responsables y prioridades.',
+    summary: 'Tablero simple para organizar las tareas del equipo.',
     scope: 'personal',
     tags: ['TypeScript', 'UI'],
     preview: 'kanban',

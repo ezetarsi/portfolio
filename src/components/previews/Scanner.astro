@@ -23,7 +23,7 @@ import Frame from './Frame.astro';
   .ps { display: grid; grid-template-columns: 0.9fr 1.3fr; gap: 10px; height: 100%; }
   .ps-cam {
     position: relative; border-radius: 12px; overflow: hidden;
-    background: radial-gradient(circle at 50% 40%, #1b1b2e, #0a0a12);
+    background: #121110;
     border: 1px solid rgba(255,255,255,.06); display: grid; place-items: center;
   }
   .ps-code { display: flex; gap: 2px; height: 46%; background: #f5f5f5; padding: 8px 10px; border-radius: 4px; }
@@ -44,7 +44,7 @@ import Frame from './Frame.astro';
   .ps-head { display: flex; justify-content: space-between; align-items: center; }
   .ps-count { font-family: var(--mono); color: var(--cyan); }
   .ps-prog { height: 5px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; }
-  .ps-prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #22d3ee, #34d399); transition: width .5s; }
+  .ps-prog i { display: block; height: 100%; width: 0; background: var(--green); transition: width .5s; }
   .ps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .ps-list li {
     display: grid; grid-template-columns: 14px 1fr auto; gap: 6px; align-items: center;

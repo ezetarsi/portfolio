@@ -1,6 +1,6 @@
 # Portfolio · Eze
 
-Sitio estático hecho con [Astro](https://astro.build). Sin frameworks de UI: CSS propio + un poco de TypeScript para las animaciones.
+Sitio estático con [Astro](https://astro.build).
 
 ## Desarrollo
 

@@ -1,11 +1,12 @@
-// Datos de perfil. Todo lo marcado con TODO es placeholder hasta tener los datos reales.
+// Datos de perfil. Cualquier texto que empiece con 'TODO' no se muestra en el sitio.
 export const profile = {
   name: 'Ezequiel Tarsitano',
   short: 'Eze',
   role: 'Desarrollador full stack', // TODO: confirmar título
   location: 'Buenos Aires, Argentina', // TODO: confirmar
+  // Una o dos líneas, en primera persona. Se muestra en el hero y como descripción de la página.
   tagline:
-    'Construyo sistemas que la gente usa todos los días: ERPs, integraciones, dashboards y apps a medida.', // TODO
+    'Soy desarrollador en Sebigus. Hago integraciones, reportes y apps sobre Odoo para el depósito y el área comercial.', // TODO: confirmar
   about: [
     'TODO: un párrafo corto sobre quién sos, qué hacés hoy en Sebigus y qué te gusta resolver.',
     'TODO: un segundo párrafo con cómo trabajás, qué tecnologías dominás y qué estás buscando.',

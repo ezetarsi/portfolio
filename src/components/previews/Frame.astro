@@ -10,7 +10,6 @@ const { label, kind } = Astro.props;
   <div class="bar">
     <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
     <span class="url">{label}</span>
-    <span class="live"><i></i>demo</span>
   </div>
   <div class="screen">
     <slot />
@@ -20,14 +19,14 @@ const { label, kind } = Astro.props;
 <style>
   .frame {
     position: relative;
-    border-radius: 14px;
-    background: #0b0b14;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    background: #191816;
+    border: 1px solid var(--line);
     overflow: hidden;
     font-family: var(--sans);
     font-size: 11px;
     color: #d9d8e6;
-    box-shadow: 0 20px 50px -25px rgba(0, 0, 0, 0.9);
+    
   }
   .bar {
     display: flex;
@@ -42,9 +41,7 @@ const { label, kind } = Astro.props;
     height: 8px;
     border-radius: 50%;
   }
-  .r { background: #ff5f57; }
-  .y { background: #febc2e; }
-  .g { background: #28c840; }
+  .r, .y, .g { background: #3a3733; }
   .url {
     margin-left: 8px;
     flex: 1;
