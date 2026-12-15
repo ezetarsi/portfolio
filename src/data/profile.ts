@@ -6,7 +6,7 @@ export const profile = {
   location: 'Buenos Aires, Argentina', // TODO: confirmar
   // Una o dos líneas, en primera persona. Se muestra en el hero y como descripción de la página.
   tagline:
-    'Desarrollo ERPs, integraciones con marketplaces y apps de depósito y logística. Hoy lidero el desarrollo en Sebigus y, por mi cuenta, armo sistemas a medida para otras empresas.',
+    'Desarrollo sistemas a medida: ERPs, integraciones con Mercado Libre y Tienda Nube, apps de depósito y logística.',
   about: [
     'TODO: un párrafo corto sobre quién sos, qué hacés hoy en Sebigus y qué te gusta resolver.',
     'TODO: un segundo párrafo con cómo trabajás, qué tecnologías dominás y qué estás buscando.',
