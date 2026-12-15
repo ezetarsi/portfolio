@@ -19,10 +19,10 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    slug: 'walden',
-    title: 'Ecosistema Walden',
+    slug: 'ecosistema-erp',
+    title: 'ERP conectado a todos los canales',
     summary:
-      'ERP propio para Walden Toys, conectado a Mercado Libre, Tienda Nube, el depósito (WMS con app Android) y un catálogo mayorista. Un producto, un stock. Cada venta, en cualquier canal, se refleja en todos los demás.',
+      'ERP a medida para un cliente que vende por mayor y por menor, conectado a Mercado Libre, Tienda Nube, el depósito (WMS con app Android) y un catálogo mayorista. Un producto, un stock. Cada venta, en cualquier canal, se refleja en todos los demás.',
     scope: 'personal',
     tags: ['ERP', 'Mercado Libre', 'Tienda Nube', 'WMS', 'Android', 'B2B'],
     preview: 'ecosystem',
@@ -34,7 +34,7 @@ export const projects: Project[] = [
     title: 'TMS · rutas y repartos',
     summary:
       'Planifica los repartos del día y sigue cada camión en el mapa en tiempo real, con las entregas que lleva hechas y las que le faltan.',
-    scope: 'sebigus', // TODO: confirmar si es de Sebigus o por mi cuenta
+    scope: 'sebigus',
     tags: ['TMS', 'Logística', 'Mapas', 'Tiempo real'],
     preview: 'tms',
     featured: true,
