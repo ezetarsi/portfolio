@@ -1,0 +1,22 @@
+---
+import type { PreviewKind } from '../../data/projects';
+import Dashboard from './Dashboard.astro';
+import Scanner from './Scanner.astro';
+import Orders from './Orders.astro';
+import Terminal from './Terminal.astro';
+import Chat from './Chat.astro';
+import Kanban from './Kanban.astro';
+
+interface Props {
+  kind: PreviewKind;
+}
+const map = { dashboard: Dashboard, scanner: Scanner, orders: Orders, terminal: Terminal, chat: Chat, kanban: Kanban };
+const Cmp = map[Astro.props.kind];
+---
+
+<Cmp />
+
+<script>
+  import { mountPreviews } from '../../scripts/previews';
+  mountPreviews();
+</script>

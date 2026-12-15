@@ -1,0 +1,118 @@
+---
+import type { Project } from '../data/projects';
+import Preview from './previews/Preview.astro';
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const link = p.url || p.repo;
+---
+
+<article class="card reveal" data-scope={p.scope} style={`--accent:${p.accent ?? '#7c5cff'}`}>
+  <div class="glow"></div>
+  <div class="preview">
+    <Preview kind={p.preview} />
+  </div>
+  <div class="body">
+    <div class="meta">
+      <span class="scope">{p.scope === 'sebigus' ? 'Sebigus' : 'Personal'}</span>
+      {p.year && <span class="year">{p.year}</span>}
+    </div>
+    <h3>{p.title}</h3>
+    <p>{p.summary}</p>
+    <div class="tags">{p.tags.map((t) => <span class="chip">{t}</span>)}</div>
+    {
+      link && (
+        <a class="more" href={link} target="_blank" rel="noopener">
+          Ver proyecto <span aria-hidden="true">→</span>
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.35s;
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .glow {
+    position: absolute;
+    inset: -40% -20% auto;
+    height: 70%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 35%, transparent), transparent);
+    opacity: 0.35;
+    z-index: -1;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .card:hover .glow {
+    opacity: 0.8;
+  }
+  .card.hidden {
+    display: none;
+  }
+  .body {
+    padding: 0 6px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .meta {
+    display: flex;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .scope {
+    color: var(--accent);
+  }
+  .year {
+    color: var(--dim);
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+  }
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+  }
+  .more {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+  .more span {
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+  .more:hover span {
+    transform: translateX(4px);
+  }
+</style>

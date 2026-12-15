@@ -1,0 +1,58 @@
+---
+import Frame from './Frame.astro';
+---
+
+<Frame label="picking · pedido #10482" kind="scanner">
+  <div class="ps">
+    <div class="ps-cam">
+      <div class="ps-code">
+        {Array.from({ length: 28 }).map((_, i) => <i style={`width:${(i * 7) % 3 + 1}px`} />)}
+      </div>
+      <div class="ps-laser"></div>
+      <span class="ps-sku">SKU —</span>
+    </div>
+    <div class="ps-side">
+      <div class="ps-head"><b>Pedido #10482</b><span class="ps-count">0/6</span></div>
+      <div class="ps-prog"><i></i></div>
+      <ul class="ps-list"></ul>
+    </div>
+  </div>
+</Frame>
+
+<style is:global>
+  .ps { display: grid; grid-template-columns: 0.9fr 1.3fr; gap: 10px; height: 100%; }
+  .ps-cam {
+    position: relative; border-radius: 12px; overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, #1b1b2e, #0a0a12);
+    border: 1px solid rgba(255,255,255,.06); display: grid; place-items: center;
+  }
+  .ps-code { display: flex; gap: 2px; height: 46%; background: #f5f5f5; padding: 8px 10px; border-radius: 4px; }
+  .ps-code i { display: block; background: #111; height: 100%; }
+  .ps-laser {
+    position: absolute; left: 8%; right: 8%; height: 2px; top: 30%;
+    background: #ff3b5c; box-shadow: 0 0 12px 2px #ff3b5c;
+    animation: ps-scan 1.4s ease-in-out infinite alternate;
+  }
+  @keyframes ps-scan { to { top: 70%; } }
+  .ps-sku {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    font-family: var(--mono); font-size: 9.5px; padding: 2px 8px; border-radius: 6px;
+    background: rgba(0,0,0,.6); color: var(--cyan); white-space: nowrap;
+  }
+  .ps-cam.hit .ps-laser { background: var(--green); box-shadow: 0 0 14px 3px var(--green); }
+  .ps-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .ps-head { display: flex; justify-content: space-between; align-items: center; }
+  .ps-count { font-family: var(--mono); color: var(--cyan); }
+  .ps-prog { height: 5px; border-radius: 4px; background: rgba(255,255,255,.07); overflow: hidden; }
+  .ps-prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #22d3ee, #34d399); transition: width .5s; }
+  .ps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .ps-list li {
+    display: grid; grid-template-columns: 14px 1fr auto; gap: 6px; align-items: center;
+    padding: 5px 7px; border-radius: 8px; background: rgba(255,255,255,.04);
+    animation: pv-in .35s ease both;
+  }
+  .ps-list li .ok { color: var(--green); font-weight: 700; }
+  .ps-list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ps-list li small { font-family: var(--mono); color: var(--muted); }
+  @keyframes pv-in { from { opacity: 0; transform: translateY(-6px); } }
+</style>

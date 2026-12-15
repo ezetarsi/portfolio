@@ -1,0 +1,504 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { profile } from '../data/profile';
+import { projects } from '../data/projects';
+
+const counts = {
+  all: projects.length,
+  sebigus: projects.filter((p) => p.scope === 'sebigus').length,
+  personal: projects.filter((p) => p.scope === 'personal').length,
+};
+const contact = [
+  profile.links.email && { label: 'Email', href: `mailto:${profile.links.email}` },
+  profile.links.linkedin && { label: 'LinkedIn', href: profile.links.linkedin },
+  profile.links.github && { label: 'GitHub', href: profile.links.github },
+].filter(Boolean) as { label: string; href: string }[];
+---
+
+<Base title={`${profile.name} · ${profile.role}`} description={profile.tagline}>
+  <div class="bg" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="grid"></div>
+  </div>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="logo"><span class="gradient-text">ET</span><span class="logo-dot">.</span></a>
+      <nav>
+        <a href="#proyectos">Proyectos</a>
+        <a href="#sobre-mi">Sobre mí</a>
+        <a href="#experiencia">Experiencia</a>
+        <a href="#contacto" class="cta">Contacto</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero container">
+      <div class="hero-text">
+        <span class="status reveal"><i></i>Disponible para proyectos</span>
+        <h1 class="reveal">
+          Hola, soy <span class="gradient-text">{profile.short}</span>.<br />
+          <span class="typed" data-words={JSON.stringify(['Desarrollo ERPs.', 'Automatizo procesos.', 'Diseño integraciones.', 'Armo dashboards.'])}>
+            Desarrollo ERPs.
+          </span>
+        </h1>
+        <p class="lead reveal">{profile.tagline}</p>
+        <div class="hero-cta reveal">
+          <a href="#proyectos" class="btn primary">Ver proyectos <span aria-hidden="true">↓</span></a>
+          {profile.links.github && (
+            <a href={profile.links.github} class="btn" target="_blank" rel="noopener">GitHub</a>
+          )}
+          {profile.links.cv && (
+            <a href={profile.links.cv} class="btn" target="_blank" rel="noopener">CV</a>
+          )}
+        </div>
+        <div class="stats reveal">
+          <div><b>{projects.length}+</b><span>proyectos</span></div>
+          <div><b>{profile.stack.length}</b><span>tecnologías</span></div>
+          <div><b>{profile.location.split(',')[0]}</b><span>base</span></div>
+        </div>
+      </div>
+      <div class="hero-card reveal" aria-hidden="true">
+        <div class="code">
+          <div class="code-bar"><span></span><span></span><span></span><em>eze.ts</em></div>
+          <pre><code><span class="k">const</span> <span class="v">eze</span> = {'{'}
+  rol: <span class="s">'{profile.role}'</span>,
+  base: <span class="s">'{profile.location}'</span>,
+  hoy: <span class="s">'Sebigus'</span>,
+  stack: [{profile.stack.slice(0, 4).map((s, i) => <><span class="s">'{s}'</span>{i < 3 ? ', ' : ''}</>)}],
+  café: <span class="n">Infinity</span>,
+{'}'};</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- STACK MARQUEE -->
+    <div class="marquee" aria-label="Tecnologías">
+      <div class="track">
+        {[...profile.stack, ...profile.stack, ...profile.stack].map((s) => <span>{s}</span>)}
+      </div>
+    </div>
+
+    <!-- PROYECTOS -->
+    <section id="proyectos" class="section container">
+      <div class="section-head reveal">
+        <div>
+          <span class="eyebrow">// proyectos</span>
+          <h2 class="h2">Cosas que construí</h2>
+          <p class="sub">Dentro y fuera de Sebigus. Las previews corren con datos ficticios.</p>
+        </div>
+        <div class="filters" role="tablist">
+          <button class="f active" data-filter="all">Todos <small>{counts.all}</small></button>
+          <button class="f" data-filter="sebigus">Sebigus <small>{counts.sebigus}</small></button>
+          <button class="f" data-filter="personal">Personales <small>{counts.personal}</small></button>
+        </div>
+      </div>
+      <div class="projects">
+        {projects.map((p) => <ProjectCard project={p} />)}
+      </div>
+    </section>
+
+    <!-- SOBRE MÍ -->
+    <section id="sobre-mi" class="section container about">
+      <div class="reveal">
+        <span class="eyebrow">// sobre mí</span>
+        <h2 class="h2">Código que resuelve <span class="gradient-text">problemas reales</span></h2>
+      </div>
+      <div class="about-body reveal">
+        {profile.about.map((p) => <p>{p}</p>)}
+        <div class="stack">{profile.stack.map((s) => <span class="chip">{s}</span>)}</div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCIA -->
+    <section id="experiencia" class="section container">
+      <div class="reveal">
+        <span class="eyebrow">// experiencia</span>
+        <h2 class="h2">Dónde trabajé</h2>
+      </div>
+      <ol class="timeline">
+        {profile.experience.map((x) => (
+          <li class="reveal">
+            <span class="when">{x.period}</span>
+            <div>
+              <h3>{x.role} <span class="at">@ {x.company}</span></h3>
+              <p>{x.summary}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- CONTACTO -->
+    <section id="contacto" class="section container">
+      <div class="contact reveal">
+        <span class="eyebrow">// contacto</span>
+        <h2 class="h2">¿Armamos algo juntos?</h2>
+        <p class="sub">Si tenés un proyecto, una idea o querés charlar, escribime.</p>
+        <div class="hero-cta">
+          {contact.map((c, i) => (
+            <a href={c.href} class={`btn ${i === 0 ? 'primary' : ''}`} target="_blank" rel="noopener">{c.label}</a>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container foot">
+    <span>© {new Date().getFullYear()} {profile.name}</span>
+    <span class="dim">Hecho con Astro · sin cookies, sin trackers</span>
+  </footer>
+</Base>
+
+<script>
+  // Filtros de proyectos
+  const btns = document.querySelectorAll<HTMLButtonElement>('.filters .f');
+  btns.forEach((b) =>
+    b.addEventListener('click', () => {
+      btns.forEach((x) => x.classList.toggle('active', x === b));
+      const f = b.dataset.filter;
+      document.querySelectorAll<HTMLElement>('.projects .card').forEach((c) => {
+        c.classList.toggle('hidden', f !== 'all' && c.dataset.scope !== f);
+      });
+    }),
+  );
+
+  // Texto rotativo del hero
+  const typed = document.querySelector<HTMLElement>('.typed');
+  if (typed && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const words: string[] = JSON.parse(typed.dataset.words || '[]');
+    let w = 0;
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      while (true) {
+        await sleep(2200);
+        const cur = words[w];
+        for (let i = cur.length; i >= 0; i--) {
+          typed.textContent = cur.slice(0, i);
+          await sleep(28);
+        }
+        w = (w + 1) % words.length;
+        const next = words[w];
+        for (let i = 1; i <= next.length; i++) {
+          typed.textContent = next.slice(0, i);
+          await sleep(55);
+        }
+      }
+    })();
+  }
+
+  // Nav con fondo al scrollear
+  const nav = document.querySelector('.nav');
+  const onScroll = () => nav?.classList.toggle('scrolled', scrollY > 20);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+
+<style>
+  /* Fondo */
+  .bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .blob {
+    position: absolute;
+    width: 46vmax;
+    height: 46vmax;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.22;
+    animation: float 22s ease-in-out infinite alternate;
+  }
+  .b1 { background: var(--violet); top: -18vmax; left: -10vmax; }
+  .b2 { background: var(--cyan); top: 10vmax; right: -16vmax; animation-delay: -7s; opacity: 0.14; }
+  .b3 { background: var(--pink); bottom: -24vmax; left: 30%; animation-delay: -14s; opacity: 0.12; }
+  @keyframes float {
+    to { transform: translate(6vmax, 4vmax) scale(1.1); }
+  }
+  .grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+  }
+
+  /* Nav */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    transition: background 0.3s, border-color 0.3s;
+    border-bottom: 1px solid transparent;
+  }
+  .nav:global(.scrolled) {
+    background: rgba(7, 7, 12, 0.7);
+    backdrop-filter: blur(14px);
+    border-color: var(--card-border);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+  }
+  .logo {
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 1.3rem;
+  }
+  .logo-dot { color: var(--cyan); }
+  nav {
+    display: flex;
+    gap: clamp(0.8rem, 2.5vw, 2rem);
+    align-items: center;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  nav a:hover { color: var(--text); }
+  nav .cta {
+    color: var(--text);
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+  }
+  @media (max-width: 640px) {
+    nav a:not(.cta) { display: none; }
+  }
+
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    min-height: calc(100vh - 68px);
+    padding-block: 3rem 5rem;
+  }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 4rem; }
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: rgba(52, 211, 153, 0.06);
+  }
+  .status i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6);
+    animation: ping 2s infinite;
+  }
+  @keyframes ping {
+    70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  }
+  h1 {
+    font-size: clamp(2.6rem, 6.5vw, 4.8rem);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    margin: 1.2rem 0;
+    font-weight: 800;
+  }
+  .typed {
+    color: var(--muted);
+    border-right: 3px solid var(--cyan);
+    padding-right: 4px;
+    animation: caret 1s steps(1) infinite;
+  }
+  @keyframes caret { 50% { border-color: transparent; } }
+  .lead {
+    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+    color: var(--muted);
+    max-width: 34rem;
+    margin: 0 0 2rem;
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+  .stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 3rem;
+  }
+  .stats div { display: grid; }
+  .stats b { font-size: 1.6rem; letter-spacing: -0.03em; white-space: nowrap; }
+  @media (max-width: 480px) { .stats { gap: 1.5rem; } .stats b { font-size: 1.25rem; } }
+  .stats span { color: var(--dim); font-size: 0.85rem; }
+
+  .hero-card { perspective: 1200px; }
+  .code {
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(20, 20, 34, 0.9), rgba(12, 12, 20, 0.9));
+    border: 1px solid var(--card-border);
+    box-shadow: 0 40px 80px -30px rgba(124, 92, 255, 0.45);
+    transform: rotateY(-10deg) rotateX(6deg);
+    transition: transform 0.6s;
+    overflow: hidden;
+  }
+  .code:hover { transform: none; }
+  .code-bar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .code-bar span { width: 10px; height: 10px; border-radius: 50%; background: #2a2a3d; }
+  .code-bar em { margin-left: auto; font-style: normal; font-family: var(--mono); font-size: 0.75rem; color: var(--dim); }
+  .code pre {
+    margin: 0;
+    padding: 1.2rem 1.4rem 1.6rem;
+    font-family: var(--mono);
+    font-size: clamp(0.78rem, 1.2vw, 0.92rem);
+    line-height: 1.8;
+    white-space: pre-wrap;
+    color: #cfcde4;
+  }
+  .k { color: #c792ea; }
+  .v { color: #82aaff; }
+  .s { color: #c3e88d; }
+  .n { color: #f78c6c; }
+
+  /* Marquee */
+  .marquee {
+    border-block: 1px solid var(--card-border);
+    overflow: hidden;
+    padding-block: 1.1rem;
+    mask-image: linear-gradient(90deg, transparent, black 15%, black 85%, transparent);
+  }
+  .track {
+    display: flex;
+    gap: 3rem;
+    width: max-content;
+    animation: scroll 40s linear infinite;
+    font-family: var(--mono);
+    color: var(--dim);
+    font-size: 1rem;
+  }
+  .track span::before { content: '◆'; margin-right: 3rem; color: var(--violet); opacity: 0.6; }
+  @keyframes scroll { to { transform: translateX(-33.333%); } }
+
+  /* Proyectos */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .sub { color: var(--muted); margin: 0; }
+  .filters {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .f {
+    font: inherit;
+    font-size: 0.88rem;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    padding: 0.45rem 0.9rem;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .f small { font-family: var(--mono); color: var(--dim); margin-left: 4px; }
+  .f.active { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 1.4rem;
+  }
+
+  /* About */
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 3rem;
+  }
+  @media (max-width: 900px) { .about { grid-template-columns: 1fr; } }
+  .about-body p { color: var(--muted); font-size: 1.05rem; margin-top: 0; }
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.5rem; }
+
+  /* Timeline */
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    border-left: 1px solid var(--card-border);
+  }
+  .timeline li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 1.5rem;
+    padding: 0 0 2.5rem 2rem;
+  }
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 6px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--cyan);
+  }
+  @media (max-width: 640px) { .timeline li { grid-template-columns: 1fr; gap: 0.3rem; } }
+  .when { font-family: var(--mono); font-size: 0.85rem; color: var(--dim); padding-top: 2px; }
+  .timeline h3 { margin: 0 0 0.3rem; font-size: 1.15rem; }
+  .at { color: var(--cyan); font-weight: 500; }
+  .timeline p { margin: 0; color: var(--muted); }
+
+  /* Contacto */
+  .contact {
+    text-align: center;
+    padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem;
+    border-radius: 28px;
+    border: 1px solid var(--card-border);
+    background:
+      radial-gradient(ellipse at top, rgba(124, 92, 255, 0.18), transparent 60%),
+      var(--card);
+  }
+  .contact .hero-cta { justify-content: center; margin-top: 2rem; }
+  .contact .sub { max-width: 30rem; margin-inline: auto; }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-block: 2rem 3rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--card-border);
+  }
+  .dim { color: var(--dim); }
+</style>
