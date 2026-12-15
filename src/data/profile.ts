@@ -2,11 +2,11 @@
 export const profile = {
   name: 'Ezequiel Tarsitano',
   short: 'Eze',
-  role: 'Desarrollador full stack', // TODO: confirmar título
+  role: 'Full stack developer',
   location: 'Buenos Aires, Argentina', // TODO: confirmar
   // Una o dos líneas, en primera persona. Se muestra en el hero y como descripción de la página.
   tagline:
-    'Soy desarrollador en Sebigus. Hago integraciones, reportes y apps sobre Odoo para el depósito y el área comercial.', // TODO: confirmar
+    'Soy Lead Developer en Sebigus, donde hago integraciones, reportes y apps sobre Odoo. Por mi cuenta armo sistemas a medida para otras empresas.',
   about: [
     'TODO: un párrafo corto sobre quién sos, qué hacés hoy en Sebigus y qué te gusta resolver.',
     'TODO: un segundo párrafo con cómo trabajás, qué tecnologías dominás y qué estás buscando.',
@@ -24,9 +24,15 @@ export const profile = {
   experience: [
     {
       company: 'Sebigus',
-      role: 'TODO: puesto',
+      role: 'Lead Developer',
       period: 'TODO – Actualidad',
       summary: 'TODO: qué hacés, con qué equipo y qué impacto tuvo.',
+    },
+    {
+      company: 'Independiente',
+      role: 'Full stack developer',
+      period: 'TODO – Actualidad',
+      summary: 'TODO: para quién trabajás y qué tipo de sistemas armás.',
     },
   ],
 };
