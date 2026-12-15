@@ -9,15 +9,17 @@ const { project: p } = Astro.props;
 const link = p.url || p.repo;
 ---
 
-<article class="card" data-scope={p.scope}>
-  <Preview kind={p.preview} />
+<article class:list={["card", { featured: p.featured }]} data-scope={p.scope}>
+  <div class="pv"><Preview kind={p.preview} /></div>
+  <div class="txt">
   <h3>
     {link ? <a href={link} target="_blank" rel="noopener">{p.title} ↗</a> : p.title}
   </h3>
   <p>{p.summary}</p>
   <div class="tags">
-    <span class="scope">{p.scope === 'sebigus' ? 'Sebigus' : 'Personal'}{p.year && ` · ${p.year}`}</span>
+    <span class="scope">{p.scope === 'sebigus' ? 'Sebigus' : 'Por mi cuenta'}{p.year && ` · ${p.year}`}</span>
     {p.tags.map((t) => <span class="chip">{t}</span>)}
+  </div>
   </div>
 </article>
 
@@ -26,6 +28,30 @@ const link = p.url || p.repo;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+  }
+  .featured {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 1.75rem;
+    align-items: center;
+  }
+  .featured :global(.screen) {
+    height: 320px;
+  }
+  .featured h3 {
+    margin-top: 0;
+    font-size: 1.2rem;
+  }
+  .txt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  @media (max-width: 860px) {
+    .featured { grid-template-columns: 1fr; gap: 0.5rem; }
+    .featured h3 { margin-top: 0.75rem; }
+    .featured :global(.screen) { height: 330px; }
   }
   .card[hidden] {
     display: none;

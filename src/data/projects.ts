@@ -1,7 +1,7 @@
 // Proyectos del portfolio. Cada uno elige un tipo de preview animada (con datos ficticios).
 // Todos los proyectos de abajo son PLACEHOLDERS hasta tener la lista real.
 
-export type PreviewKind = 'dashboard' | 'kanban' | 'chat' | 'terminal' | 'scanner' | 'orders';
+export type PreviewKind = 'dashboard' | 'kanban' | 'chat' | 'terminal' | 'scanner' | 'orders' | 'ecosystem' | 'tms';
 
 export interface Project {
   slug: string;
@@ -14,9 +14,31 @@ export interface Project {
   url?: string; // demo o sitio
   repo?: string; // repo público, si hay
   year?: string;
+  featured?: boolean; // ocupa el ancho completo de la grilla
 }
 
 export const projects: Project[] = [
+  {
+    slug: 'walden',
+    title: 'Ecosistema Walden',
+    summary:
+      'ERP propio para Walden Toys, conectado a Mercado Libre, Tienda Nube, el depósito (WMS con app Android) y un catálogo mayorista. Un producto, un stock. Cada venta, en cualquier canal, se refleja en todos los demás.',
+    scope: 'personal',
+    tags: ['ERP', 'Mercado Libre', 'Tienda Nube', 'WMS', 'Android', 'B2B'],
+    preview: 'ecosystem',
+    featured: true,
+    year: '2026',
+  },
+  {
+    slug: 'tms',
+    title: 'TMS · rutas y repartos',
+    summary:
+      'Planifica los repartos del día y sigue cada camión en el mapa en tiempo real, con las entregas que lleva hechas y las que le faltan.',
+    scope: 'sebigus', // TODO: confirmar si es de Sebigus o por mi cuenta
+    tags: ['TMS', 'Logística', 'Mapas', 'Tiempo real'],
+    preview: 'tms',
+    featured: true,
+  },
   {
     slug: 'dashboard-ventas',
     title: 'Dashboard comercial',

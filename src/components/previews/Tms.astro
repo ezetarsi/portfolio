@@ -1,0 +1,69 @@
+---
+import Frame from './Frame.astro';
+// Rutas ficticias sobre un mapa de 300x200. Todas salen del depósito (150,100).
+const routes = [
+  { id: 'r1', name: 'Zona Sur', color: '#ff7a45', d: 'M150 100 L150 140 L90 140 L90 180 L40 180', stops: [[150, 140], [90, 140], [90, 180], [40, 180]] },
+  { id: 'r2', name: 'Zona Norte', color: '#4fc3d9', d: 'M150 100 L150 60 L210 60 L210 20 L260 20', stops: [[150, 60], [210, 60], [210, 20], [260, 20]] },
+  { id: 'r3', name: 'Zona Oeste', color: '#5cc98a', d: 'M150 100 L100 100 L100 50 L40 50 L40 20', stops: [[100, 100], [100, 50], [40, 50], [40, 20]] },
+  { id: 'r4', name: 'Zona Este', color: '#e8c547', d: 'M150 100 L230 100 L230 150 L270 150 L270 185', stops: [[230, 100], [230, 150], [270, 150], [270, 185]] },
+];
+const streetsV = [20, 40, 70, 90, 100, 130, 150, 180, 210, 230, 250, 270, 290];
+const streetsH = [20, 50, 60, 100, 140, 150, 180];
+---
+
+<Frame label="tms · rutas en vivo" kind="tms">
+  <div class="tm">
+    <svg class="tm-map" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet">
+      <g class="tm-streets">
+        {streetsV.map((x) => <line x1={x} y1="0" x2={x} y2="200" />)}
+        {streetsH.map((y) => <line x1="0" y1={y} x2="300" y2={y} />)}
+      </g>
+      {routes.map((r) => (
+        <g data-route={r.id} data-name={r.name} style={`--c:${r.color}`}>
+          <path class="tm-path" d={r.d} />
+          {r.stops.map(([x, y]) => <circle class="tm-stop" cx={x} cy={y} r="3.2" />)}
+          <g class="tm-truck"><rect x="-5" y="-3.5" width="10" height="7" rx="1.5" /></g>
+        </g>
+      ))}
+      <g class="tm-depot">
+        <rect x="140" y="91" width="20" height="18" rx="3" />
+        <text x="150" y="103" text-anchor="middle">D</text>
+      </g>
+    </svg>
+    <ul class="tm-list">
+      {routes.map((r) => (
+        <li data-row={r.id} style={`--c:${r.color}`}>
+          <i></i>
+          <div>
+            <b>{r.name}</b>
+            <small class="tm-st">En depósito</small>
+          </div>
+          <span class="tm-n">0/{r.stops.length}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Frame>
+
+<style is:global>
+  .tm { display: grid; grid-template-columns: 1.55fr 1fr; gap: 10px; height: 100%; }
+  .tm-map { width: 100%; height: 100%; background: #151412; border-radius: 6px; }
+  .tm-streets line { stroke: #24221f; stroke-width: 1; }
+  .tm-path { fill: none; stroke: var(--c); stroke-width: 1.6; opacity: .35; }
+  .tm-stop { fill: #151412; stroke: var(--c); stroke-width: 1.2; transition: fill .3s; }
+  .tm-stop.done { fill: var(--c); }
+  .tm-truck rect { fill: var(--c); stroke: #151412; stroke-width: 1; }
+  .tm-depot rect { fill: #2f2c28; stroke: var(--text); stroke-width: .8; }
+  .tm-depot text { fill: var(--text); font: 600 9px var(--mono); }
+  .tm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; align-content: start; }
+  .tm-list li { display: grid; grid-template-columns: 8px 1fr auto; gap: 7px; align-items: center; padding: 5px 7px; border-radius: 6px; background: rgba(255,255,255,.035); }
+  .tm-list li i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+  .tm-list li div { display: grid; min-width: 0; line-height: 1.3; }
+  .tm-list small { color: var(--dim); font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 560px) {
+    .tm { grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 6px; }
+    .tm-list { grid-template-columns: 1fr 1fr; gap: 4px; }
+    .tm-list li { padding: 3px 5px; }
+  }
+  .tm-n { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+</style>

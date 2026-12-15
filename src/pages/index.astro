@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import ContactDock from '../components/ContactDock.astro';
 import { profile } from '../data/profile';
 import { projects } from '../data/projects';
 
@@ -47,6 +48,16 @@ const hasPersonal = projects.some((p) => p.scope === 'personal');
       </p>
     </section>
 
+    <div class="marquee" aria-label="Tecnologías que uso">
+      <div class="track">
+        {[0, 1].map((k) => (
+          <ul aria-hidden={k === 1 ? 'true' : undefined}>
+            {profile.stack.map((s) => <li>{s}</li>)}
+          </ul>
+        ))}
+      </div>
+    </div>
+
     <section id="proyectos" class="container block">
       <div class="head">
         <h2>Proyectos</h2>
@@ -88,7 +99,6 @@ const hasPersonal = projects.some((p) => p.scope === 'personal');
           </li>
         ))}
       </ul>
-      {about.length === 0 && <p class="stack">Lo que más uso: {profile.stack.join(', ')}.</p>}
     </section>
 
     <section id="contacto" class="container block">
@@ -96,9 +106,9 @@ const hasPersonal = projects.some((p) => p.scope === 'personal');
       {profile.links.email ? (
         <p class="contact">
           Escribime a <a href={`mailto:${profile.links.email}`}>{profile.links.email}</a>
-          {profile.links.linkedin && (
+          {profile.links.whatsapp && (
             <>
-              {' '}o por <a href={profile.links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+              {' '}o por <a href={`https://wa.me/${profile.links.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a>
             </>
           )}.
         </p>
@@ -109,6 +119,8 @@ const hasPersonal = projects.some((p) => p.scope === 'personal');
       )}
     </section>
   </main>
+
+  <ContactDock />
 
   <footer class="container foot">© {new Date().getFullYear()} {profile.name}</footer>
 </Base>
@@ -156,7 +168,37 @@ const hasPersonal = projects.some((p) => p.scope === 'personal');
 
   .intro {
     padding-block: clamp(3rem, 9vw, 6rem) clamp(2.5rem, 6vw, 4rem);
-    border-bottom: 1px solid var(--line);
+  }
+  .marquee {
+    border-block: 1px solid var(--line);
+    overflow: hidden;
+    padding-block: 0.9rem;
+    mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  }
+  .track {
+    display: flex;
+    width: max-content;
+    animation: marquee 45s linear infinite;
+  }
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
+  .track ul {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .track li {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--muted);
+    padding-inline: 1.6rem;
+    border-right: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
   }
   .where {
     font-family: var(--mono);

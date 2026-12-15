@@ -21,7 +21,7 @@ npm run preview  # sirve dist/ localmente
 | Lógica de las animaciones y datos de ejemplo | `src/scripts/previews.ts` |
 | Dominio | `site` en `astro.config.mjs` |
 
-Tipos de preview disponibles: `dashboard`, `scanner`, `orders`, `terminal`, `chat`, `kanban`.
+Tipos de preview disponibles: `dashboard`, `scanner`, `orders`, `terminal`, `chat`, `kanban`, `ecosystem`, `tms`. Con `featured: true` el proyecto ocupa todo el ancho.
 Para agregar uno nuevo: crear el componente en `src/components/previews/`, sumarlo al mapa de `Preview.astro` y agregar su animador en `src/scripts/previews.ts`.
 
 Las animaciones solo corren mientras la card está visible y respetan `prefers-reduced-motion`.

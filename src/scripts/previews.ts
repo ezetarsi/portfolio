@@ -271,7 +271,160 @@ const kanban: Animator = async ({ root, wait, alive }) => {
   }
 };
 
-const animators: Record<string, Animator> = { dashboard, scanner, orders, terminal, chat, kanban };
+
+/* ---------------- Ecosistema (ERP + canales) ---------------- */
+const ecoEvents: [string, string, string][] = [
+  // [nodo, texto, sentido] in = hacia el ERP, out = desde el ERP
+  ['ml', 'ML · venta #{n} · Auto a fricción x1', 'in'],
+  ['tn', 'TN · pedido #{n} · Rompecabezas 1000 pzs x2', 'in'],
+  ['b2b', 'Mayorista · pedido #{n} · 48 unidades', 'in'],
+  ['wms', 'WMS · picking #{n} listo para despachar', 'in'],
+  ['ml', 'ERP → ML · stock actualizado en 3 publicaciones', 'out'],
+  ['tn', 'ERP → TN · precio y stock sincronizados', 'out'],
+  ['wms', 'ERP → WMS · nueva orden de preparación', 'out'],
+  ['b2b', 'ERP → Mayorista · lista de precios actualizada', 'out'],
+];
+const ecosystem: Animator = async ({ root, wait, alive }) => {
+  const svg = $<SVGSVGElement>(root, '.pe-map');
+  const dots = $<SVGGElement>(root, '.pe-dots');
+  const log = $(root, '.pe-log');
+  const stockEl = $<SVGTextElement>(root, '.pe-stock');
+  const NS = 'http://www.w3.org/2000/svg';
+  let stock = rand(2400, 2600);
+  let n = rand(48000, 49000);
+  stockEl.textContent = `stock ${stock.toLocaleString('es-AR')}`;
+  log.innerHTML = '';
+  const colors: Record<string, string> = {};
+  root.querySelectorAll<SVGGElement>('.pe-node').forEach((g) => (colors[g.dataset.node!] = getComputedStyle(g).getPropertyValue('--c')));
+
+  const travel = (id: string, dir: string) =>
+    new Promise<void>((resolve) => {
+      const line = svg.querySelector<SVGLineElement>(`[data-link="${id}"]`)!;
+      const node = svg.querySelector<SVGGElement>(`[data-node="${id}"]`)!;
+      const x1 = +line.getAttribute('x2')!, y1 = +line.getAttribute('y2')!;
+      const [ax, ay, bx, by] = dir === 'in' ? [x1, y1, 200, 100] : [200, 100, x1, y1];
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('class', 'pe-dot');
+      dot.setAttribute('r', '3.2');
+      dot.setAttribute('fill', colors[id] || '#ff7a45');
+      dots.appendChild(dot);
+      line.classList.add('on');
+      node.classList.add('on');
+      const t0 = performance.now(), dur = reduced ? 1 : 900;
+      const step = (t: number) => {
+        const p = Math.min(1, (t - t0) / dur);
+        const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        dot.setAttribute('cx', String(ax + (bx - ax) * e));
+        dot.setAttribute('cy', String(ay + (by - ay) * e));
+        if (p < 1) requestAnimationFrame(step);
+        else {
+          dot.remove();
+          line.classList.remove('on');
+          node.classList.remove('on');
+          resolve();
+        }
+      };
+      requestAnimationFrame(step);
+    });
+
+  let i = 0;
+  while (alive()) {
+    const [id, text, dir] = ecoEvents[i++ % ecoEvents.length];
+    await travel(id, dir);
+    if (!alive()) return;
+    if (dir === 'in' && id !== 'wms') {
+      stock -= rand(1, 6);
+      stockEl.textContent = `stock ${stock.toLocaleString('es-AR')}`;
+    }
+    const li = document.createElement('li');
+    const now = new Date();
+    li.innerHTML = `<small>${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}</small><b style="color:${colors[id]}">●</b>${text.replace('{n}', String(n++))}`;
+    log.prepend(li);
+    while (log.children.length > 3) log.lastElementChild?.remove();
+    await wait(450);
+  }
+};
+
+/* ---------------- TMS (rutas y camiones) ---------------- */
+const tms: Animator = async ({ root, wait, alive }) => {
+  const groups = [...root.querySelectorAll<SVGGElement>('[data-route]')];
+  const routes = groups.map((g, k) => {
+    const path = g.querySelector<SVGPathElement>('.tm-path')!;
+    const stops = [...g.querySelectorAll<SVGCircleElement>('.tm-stop')];
+    const len = path.getTotalLength();
+    // distancia sobre la ruta de cada parada
+    const at = stops.map((s) => {
+      const sx = +s.getAttribute('cx')!, sy = +s.getAttribute('cy')!;
+      let best = 0, bd = Infinity;
+      for (let d = 0; d <= len; d += 1) {
+        const p = path.getPointAtLength(d);
+        const dd = (p.x - sx) ** 2 + (p.y - sy) ** 2;
+        if (dd < bd) { bd = dd; best = d; }
+      }
+      return best;
+    });
+    return {
+      g, path, stops, at, len,
+      truck: g.querySelector<SVGGElement>('.tm-truck')!,
+      row: root.querySelector<HTMLElement>(`[data-row="${g.dataset.route}"]`)!,
+      d: 0,
+      speed: 9 + k * 1.7 + Math.random() * 3, // px por segundo
+      pause: 0,
+      done: 0,
+      delay: k * 1.2,
+    };
+  });
+  const reset = (r: (typeof routes)[number]) => {
+    r.d = 0; r.done = 0; r.pause = 0;
+    r.stops.forEach((s) => s.classList.remove('done'));
+    const p0 = r.path.getPointAtLength(0);
+    r.truck.setAttribute('transform', `translate(${p0.x} ${p0.y})`);
+  };
+  routes.forEach(reset);
+  const setRow = (r: (typeof routes)[number], st: string) => {
+    r.row.querySelector('.tm-st')!.textContent = st;
+    r.row.querySelector('.tm-n')!.textContent = `${r.done}/${r.stops.length}`;
+  };
+  const eta = (r: (typeof routes)[number]) => {
+    const mins = Math.max(1, Math.round(((r.len - r.d) / r.speed) * 1.4));
+    const t = new Date(Date.now() + mins * 60000);
+    return `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+  };
+
+  let last = performance.now();
+  while (alive()) {
+    await new Promise((r) => requestAnimationFrame(r));
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - last) / 1000) * (reduced ? 0.3 : 1);
+    last = now;
+    for (const r of routes) {
+      if (r.delay > 0) { r.delay -= dt; setRow(r, 'Cargando en depósito'); continue; }
+      if (r.pause > 0) { r.pause -= dt; continue; }
+      if (r.done >= r.stops.length) {
+        // vuelve al depósito y arranca de nuevo
+        r.d -= r.speed * 2.2 * dt;
+        if (r.d <= 0) { reset(r); r.delay = 1.5; }
+        else setRow(r, 'Volviendo al depósito');
+      } else {
+        r.d = Math.min(r.len, r.d + r.speed * dt);
+        if (r.d >= r.at[r.done]) {
+          r.stops[r.done].classList.add('done');
+          r.done++;
+          r.pause = 1.1;
+          setRow(r, r.done >= r.stops.length ? 'Ruta completa' : `Entregando · parada ${r.done}`);
+          continue;
+        }
+        setRow(r, `En camino · ETA ${eta(r)}`);
+      }
+      const p = r.path.getPointAtLength(Math.max(0, r.d));
+      const q = r.path.getPointAtLength(Math.max(0, Math.min(r.len, r.d + 1)));
+      const ang = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
+      r.truck.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ang})`);
+    }
+  }
+};
+
+const animators: Record<string, Animator> = { dashboard, scanner, orders, terminal, chat, kanban, ecosystem, tms };
 
 export function mountPreviews() {
   document.querySelectorAll<HTMLElement>('[data-preview]').forEach((root) => {

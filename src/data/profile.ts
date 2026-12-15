@@ -11,11 +11,14 @@ export const profile = {
     'TODO: un párrafo corto sobre quién sos, qué hacés hoy en Sebigus y qué te gusta resolver.',
     'TODO: un segundo párrafo con cómo trabajás, qué tecnologías dominás y qué estás buscando.',
   ],
-  stack: ['Python', 'Odoo', 'PostgreSQL', 'JavaScript', 'TypeScript', 'Linux', 'Docker', 'Git'], // TODO
+  stack: ['Python', 'Odoo', 'PostgreSQL', 'JavaScript', 'TypeScript', 'Android', 'API Mercado Libre', 'API Tienda Nube', 'Linux', 'Docker', 'Git'], // TODO: confirmar
   links: {
     github: 'https://github.com/ezetarsi',
     linkedin: '', // TODO
-    email: '', // TODO
+    email: 'tarsitano.ezequiel@hotmail.com',
+    // Formato internacional para wa.me (celular AR: 54 9 + área + número)
+    whatsapp: '5491138824624',
+    whatsappLabel: '+54 9 11 3882-4624',
     cv: '', // TODO: link a CV en PDF
   },
   experience: [
