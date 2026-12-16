@@ -389,7 +389,7 @@ const ecosystem: Animator = async ({ root, wait, alive }) => {
     if (amount) {
       sales++; total += amount;
       li.className = 'sale fresh';
-      li.innerHTML = `<i></i><div><span><b class="ev-badge">NUEVA VENTA</b>${title}</span><small>${sub} · ${hhmm()}</small></div><em>+${ars(amount)}</em>`;
+      li.innerHTML = `<i></i><div><span>${title}</span><small><b class="ev-badge">NUEVA VENTA</b>${sub} · ${hhmm()}</small></div><em>+${ars(amount)}</em>`;
       countTo(totEl, total, ars, 700);
       nvEl.textContent = `${sales} ventas`;
       feed.querySelectorAll('.fresh').forEach((x) => x.classList.remove('fresh'));
