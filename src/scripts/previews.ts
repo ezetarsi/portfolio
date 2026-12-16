@@ -393,12 +393,9 @@ const ecosystem: Animator = async ({ root, wait, alive }) => {
       countTo(totEl, total, ars, 700);
       nvEl.textContent = `${sales} ventas`;
       feed.querySelectorAll('.fresh').forEach((x) => x.classList.remove('fresh'));
-    } else {
-      li.className = 'other';
-      li.innerHTML = `<i></i><div><span>${title}</span><small>${sub} · ${hhmm()}</small></div><em></em>`;
+      feed.prepend(li);
+      while (feed.children.length > 7) feed.lastElementChild?.remove();
     }
-    feed.prepend(li);
-    while (feed.children.length > 7) feed.lastElementChild?.remove();
     const bub = node(id).querySelector<SVGGElement>('.ev-bubble')!;
     const txt = amount ? `${title} · ${ars(amount)}` : title;
     bub.querySelector('text')!.textContent = txt.length > 30 ? txt.slice(0, 29) + '…' : txt;
@@ -410,7 +407,7 @@ const ecosystem: Animator = async ({ root, wait, alive }) => {
   root.querySelectorAll('.ev-rate').forEach((r) => (r.textContent = String(rand(3, 40))));
   // arranca con algo de historia para que no se vea vacío
   push('ml', 'Auto a fricción ×1', 'Mercado Libre', 38000);
-  push('dep', 'Picking #48211 despachado', 'Depósito');
+  push('tn', 'Peluche oso 40 cm ×1', 'Tienda Nube', 29000);
 
   while (alive()) {
     await wait(rand(1600, 2600)); // en la app real es cada 6 a 12 s; acá más seguido
