@@ -1,28 +1,38 @@
-// Datos de perfil. Todo lo marcado con TODO es placeholder hasta tener los datos reales.
+// Datos de perfil. Cualquier texto que empiece con 'TODO' no se muestra en el sitio.
 export const profile = {
   name: 'Ezequiel Tarsitano',
   short: 'Eze',
-  role: 'Desarrollador full stack', // TODO: confirmar título
+  role: 'Full stack developer',
   location: 'Buenos Aires, Argentina', // TODO: confirmar
+  // Una o dos líneas, en primera persona. Se muestra en el hero y como descripción de la página.
   tagline:
-    'Construyo sistemas que la gente usa todos los días: ERPs, integraciones, dashboards y apps a medida.', // TODO
+    'Desarrollo sistemas a medida: ERPs, integraciones con Mercado Libre y Tienda Nube, apps de depósito y logística.',
   about: [
     'TODO: un párrafo corto sobre quién sos, qué hacés hoy en Sebigus y qué te gusta resolver.',
     'TODO: un segundo párrafo con cómo trabajás, qué tecnologías dominás y qué estás buscando.',
   ],
-  stack: ['Python', 'Odoo', 'PostgreSQL', 'JavaScript', 'TypeScript', 'Linux', 'Docker', 'Git'], // TODO
+  stack: ['Python', 'Odoo', 'PostgreSQL', 'JavaScript', 'TypeScript', 'Android', 'API Mercado Libre', 'API Tienda Nube', 'Linux', 'Docker', 'Git'], // TODO: confirmar
   links: {
     github: 'https://github.com/ezetarsi',
-    linkedin: '', // TODO
-    email: '', // TODO
+    linkedin: 'https://www.linkedin.com/in/ezequiel-tarsitano/',
+    email: 'tarsitano.ezequiel@hotmail.com',
+    // Formato internacional para wa.me (celular AR: 54 9 + área + número)
+    whatsapp: '5491138824624',
+    whatsappLabel: '+54 9 11 3882-4624',
     cv: '', // TODO: link a CV en PDF
   },
   experience: [
     {
       company: 'Sebigus',
-      role: 'TODO: puesto',
+      role: 'Lead Developer',
       period: 'TODO – Actualidad',
       summary: 'TODO: qué hacés, con qué equipo y qué impacto tuvo.',
+    },
+    {
+      company: 'Independiente',
+      role: 'Full stack developer',
+      period: 'TODO – Actualidad',
+      summary: 'TODO: para quién trabajás y qué tipo de sistemas armás.',
     },
   ],
 };

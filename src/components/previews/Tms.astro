@@ -1,0 +1,132 @@
+---
+import Frame from './Frame.astro';
+// Réplica del mapa en vivo del TMS: camiones recorriendo sus rutas sobre un mapa oscuro.
+// Rutas inventadas sobre una ciudad inventada (viewBox 300x200). Todas salen del depósito (150,100).
+const routes = [
+  { id: 'r1', name: 'Camión 1 · Sur', color: '#df1484', d: 'M150 100 L150 140 L95 140 L95 178 L40 178', stops: [[150, 140], [95, 140], [95, 178], [40, 178]] },
+  { id: 'r2', name: 'Camión 2 · Norte', color: '#38bdf8', d: 'M150 100 L150 62 L210 62 L210 24 L262 24', stops: [[150, 62], [210, 62], [210, 24], [262, 24]] },
+  { id: 'r3', name: 'Camión 3 · Oeste', color: '#a78bfa', d: 'M150 100 L100 100 L100 50 L42 50 L42 22', stops: [[100, 100], [100, 50], [42, 50], [42, 22]] },
+  { id: 'r4', name: 'Camión 4 · Este', color: '#facc15', d: 'M150 100 L232 100 L232 150 L272 150 L272 184', stops: [[232, 100], [232, 150], [272, 150], [272, 184]] },
+];
+const xs = [14, 42, 70, 95, 122, 150, 180, 210, 232, 252, 272, 292];
+const ys = [8, 24, 50, 62, 82, 100, 120, 140, 150, 166, 178, 194];
+---
+
+<Frame label="tms · en vivo" kind="tms">
+  <div class="tm">
+    <div class="tm-mapwrap">
+      <svg class="tm-map" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">
+        <rect width="300" height="200" fill="#14161d" />
+        <path class="tm-water" d="M0 188 C60 176 90 198 150 190 S250 172 300 182 L300 200 L0 200 Z" />
+        <rect class="tm-park" x="180" y="122" width="44" height="22" rx="3" />
+        <rect class="tm-park" x="48" y="64" width="38" height="14" rx="3" />
+        <g class="tm-streets">
+          {xs.map((x) => <line x1={x} y1="0" x2={x} y2="200" />)}
+          {ys.map((y) => <line x1="0" y1={y} x2="300" y2={y} />)}
+        </g>
+        <g class="tm-aves">
+          <line x1="0" y1="100" x2="300" y2="100" />
+          <line x1="150" y1="0" x2="150" y2="200" />
+          <line x1="0" y1="20" x2="300" y2="170" />
+        </g>
+        {routes.map((r) => (
+          <g data-route={r.id} data-name={r.name} style={`--c:${r.color}`}>
+            <path class="tm-casing" d={r.d} />
+            <path class="tm-rest" d={r.d} />
+            <path class="tm-done" d={r.d} />
+            {r.stops.map(([x, y], k) => (
+              <g class="tm-stopg">
+                <circle class="tm-stop" cx={x} cy={y} r="4.6" data-k={k} />
+                <text x={x} y={y + 2.2} text-anchor="middle" class="tm-sn">{k + 1}</text>
+              </g>
+            ))}
+            <g class="tm-truck">
+              <circle class="tm-halo" r="8" />
+              <circle class="tm-body" r="5" />
+              <path class="tm-arrow" d="M-2 -2.6 L3 0 L-2 2.6 Z" />
+              <g class="tm-tag" transform="translate(0 -19)">
+                <rect x="-36" y="-9" width="72" height="18" rx="4" />
+                <text y="-1.5" text-anchor="middle" class="tm-l1">--</text>
+                <text y="5.8" text-anchor="middle" class="tm-l2">--</text>
+              </g>
+            </g>
+          </g>
+        ))}
+        <g class="tm-depot">
+          <rect x="141" y="91" width="18" height="18" rx="4" />
+          <text x="150" y="103.5" text-anchor="middle">D</text>
+        </g>
+      </svg>
+      <div class="tm-alert" hidden></div>
+      <div class="tm-legend">
+        <span><i style="background:#fff"></i>Pendiente</span>
+        <span><i style="background:#f08a01"></i>En destino</span>
+        <span><i style="background:#41ab34"></i>Entregada</span>
+        <span><i style="background:#ef4444"></i>No entregada</span>
+      </div>
+    </div>
+    <ul class="tm-list">
+      {routes.map((r) => (
+        <li data-row={r.id} style={`--c:${r.color}`}>
+          <i></i>
+          <div>
+            <b>{r.name}</b>
+            <small class="tm-st">En depósito</small>
+          </div>
+          <span class="tm-n">0/{r.stops.length}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Frame>
+
+<style is:global>
+  [data-preview='tms'] .screen { background: #14161d; padding: 0; }
+  .tm { display: grid; grid-template-columns: 1.7fr 1fr; height: 100%; }
+  .tm-mapwrap { position: relative; min-height: 0; }
+  .tm-map { width: 100%; height: 100%; display: block; }
+  .tm-water { fill: #172236; }
+  .tm-park { fill: #182219; }
+  .tm-streets line { stroke: #1f222c; stroke-width: 1.1; }
+  .tm-aves line { stroke: #2a2e3b; stroke-width: 2.2; }
+  .tm-casing { fill: none; stroke: #fff; stroke-width: 3.4; opacity: .9; stroke-linecap: round; stroke-linejoin: round; }
+  .tm-rest { fill: none; stroke: var(--c); stroke-width: 2.2; stroke-dasharray: 4 3.5; }
+  .tm-casing { stroke-dasharray: 4 3.5; }
+  .tm-done { fill: none; stroke: var(--c); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+  [data-route].planned .tm-casing, [data-route].planned .tm-rest { opacity: .25; }
+  .tm-stop { fill: #fff; stroke: #14161d; stroke-width: 1.2; transition: fill .3s; }
+  .tm-sn { font: 700 5.5px var(--sans); fill: #14161d; pointer-events: none; }
+  .tm-stop.dest + .tm-sn, .tm-stop.ok + .tm-sn, .tm-stop.fail + .tm-sn { fill: #fff; }
+  .tm-stop.dest { fill: #f08a01; }
+  .tm-stop.ok { fill: #41ab34; }
+  .tm-stop.fail { fill: #ef4444; }
+  .tm-halo { fill: var(--c); opacity: .28; }
+  .tm-truck.stopped .tm-halo { fill: #f08a01; opacity: .45; animation: tm-pulse 1s ease-in-out infinite; }
+  @keyframes tm-pulse { 50% { opacity: .15; } }
+  .tm-body { fill: var(--c); stroke: #fff; stroke-width: 1.2; }
+  .tm-arrow { fill: #fff; }
+  .tm-tag rect { fill: rgba(12,13,18,.92); stroke: var(--c); stroke-width: .8; }
+  .tm-l1 { fill: #fff; font: 600 6px var(--sans); }
+  .tm-l2 { fill: #aeb2c4; font: 500 5.4px var(--sans); }
+  .tm-l1 .late { fill: #ef4444; }
+  .tm-alert { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); font-size: 9px; padding: 4px 9px; border-radius: 6px; background: rgba(239,68,68,.15); border: 1px solid #ef4444; color: #fecaca; white-space: nowrap; animation: pv-in .3s ease both; }
+  .tm-truck.home .tm-tag { display: none; }
+  .tm-depot rect { fill: #df1484; stroke: #fff; stroke-width: 1; }
+  .tm-depot text { fill: #fff; font: 700 9px var(--sans); }
+  .tm-legend { position: absolute; left: 6px; bottom: 5px; display: flex; gap: 7px; flex-wrap: wrap; font-size: 8px; color: #c9cbd6; background: rgba(12,13,18,.8); padding: 3px 6px; border-radius: 5px; }
+  .tm-legend span { display: inline-flex; align-items: center; gap: 3px; }
+  .tm-legend i { width: 6px; height: 6px; border-radius: 50%; }
+  .tm-list { list-style: none; margin: 0; padding: 8px; display: grid; gap: 5px; align-content: start; background: #191b24; border-left: 1px solid #262936; }
+  .tm-list li { display: grid; grid-template-columns: 8px 1fr auto; gap: 7px; align-items: center; padding: 5px 7px; border-radius: 6px; background: #20232e; }
+  .tm-list li i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .tm-list li div { display: grid; min-width: 0; line-height: 1.3; }
+  .tm-list b { font-size: 10px; font-weight: 600; color: #eceef5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-list small { color: #8c90a3; font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-n { font-family: var(--mono); font-size: 10px; color: #c9cbd6; }
+  @media (max-width: 560px) {
+    .tm { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+    .tm-list { grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px; border-left: 0; border-top: 1px solid #262936; }
+    .tm-list li { padding: 3px 5px; }
+    .tm-legend { display: none; }
+  }
+</style>
