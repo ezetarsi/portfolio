@@ -50,10 +50,10 @@ export const projects: Project[] = [
   },
   {
     slug: 'picking-deposito',
-    title: 'App de picking',
-    summary: 'Para armar pedidos en el depósito escaneando cada producto. Si algo no coincide con el pedido, avisa antes de despachar.',
+    title: 'App Android del depósito',
+    summary: 'Los preparadores arman los pedidos desde el celular, artículo por artículo y ubicación por ubicación, escaneando cada producto. Si algo no coincide, avisa antes de despachar.',
     scope: 'sebigus',
-    tags: ['Mobile', 'Barcode', 'Odoo'],
+    tags: ['Android', 'WMS', 'Escaneo', 'Odoo'],
     preview: 'scanner',
     accent: '#22d3ee',
   },

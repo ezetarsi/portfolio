@@ -65,46 +65,85 @@ const dashboard: Animator = async ({ root, wait, alive }) => {
   }
 };
 
-/* ---------------- Scanner ---------------- */
-const items = [
-  ['Bloques encastrables x120', 'BLQ-120'],
-  ['Pelota N°5 profesional', 'PEL-005'],
-  ['Set de pintura acrílica', 'ART-332'],
-  ['Auto a fricción', 'AUT-778'],
-  ['Rompecabezas 1000 pzs', 'RMP-1K0'],
-  ['Muñeco articulado', 'MUN-219'],
-  ['Juego de mesa familiar', 'JDM-044'],
-  ['Masa para modelar x6', 'MAS-006'],
+/* ---------------- Scanner (app del depósito, picking en mazo) ---------------- */
+const items: [string, string, string][] = [
+  ['Bloques encastrables x120', '50309', '🧱'],
+  ['Pelota N°5 profesional', '50620', '⚽'],
+  ['Set de pintura acrílica', '50791', '🎨'],
+  ['Auto a fricción', '51131', '🚗'],
+  ['Rompecabezas 1000 pzs', '52116', '🧩'],
+  ['Muñeco articulado', '52564', '🤖'],
+  ['Juego de mesa familiar', '53056', '🎲'],
+  ['Peluche oso 40 cm', '53276', '🧸'],
+  ['Pista de autos', '54360', '🏁'],
+  ['Masa para modelar x6', '55301', '🟣'],
 ];
 const scanner: Animator = async ({ root, wait, alive }) => {
-  const list = $(root, '.ps-list');
-  const count = $(root, '.ps-count');
-  const prog = $(root, '.ps-prog i');
-  const cam = $(root, '.ps-cam');
-  const sku = $(root, '.ps-sku');
-  const total = 6;
+  const deck = $(root, '.pw-deck');
+  const nEl = $(root, '.pw-n');
+  const bar = $(root, '.pw-bar span');
+  const aisle = $(root, '.pw-aisle');
+  const units = $(root, '.pw-units');
+  const log = $(root, '.pw-log');
+  const scanBtn = $(root, '.pw-scan');
+  const total = 8;
+  const mk = (it: [string, string, string], loc: string, qty: number) => {
+    const c = document.createElement('div');
+    c.className = 'pw-card';
+    c.innerHTML = `<div class="pw-top"><div class="pw-id"><span class="pw-code">${it[1]}</span><span class="pw-chip">📍 ${loc}</span></div><div class="pw-photo">${it[2]}<i class="pw-check">✓</i></div></div><div class="pw-name">${it[0]}</div><div class="pw-qty"><small>Tomar</small><b><span class="pw-got">0</span> / ${qty}</b></div>`;
+    return c;
+  };
   while (alive()) {
-    list.innerHTML = '';
-    const order = [...items].sort(() => Math.random() - 0.5).slice(0, total);
+    deck.innerHTML = '';
+    log.innerHTML = '';
+    let count = 0;
+    const list = [...items].sort(() => Math.random() - 0.5).slice(0, total);
+    const locs = list.map((_, i) => `P${String(3 + i).padStart(2, '0')}-${rand(1, 40).toString().padStart(2, '0')}-${pick(['A', 'B', 'C', 'D'])}`);
+    const qtys = list.map(() => rand(1, 4));
+    let front = mk(list[0], locs[0], qtys[0]);
+    front.classList.add('front');
+    let back = mk(list[1], locs[1], qtys[1]);
+    back.classList.add('back');
+    deck.append(back, front);
     for (let i = 0; i < total && alive(); i++) {
-      sku.textContent = 'Buscando…';
-      await wait(rand(700, 1100));
-      const [name, code] = order[i];
-      cam.classList.add('hit');
-      sku.textContent = code + '-' + rand(1000, 9999);
+      nEl.textContent = String(i + 1);
+      aisle.textContent = locs[i].slice(0, 3);
+      scanBtn.textContent = 'Escaneá el artículo';
+      await wait(rand(700, 1000));
+      const got = front.querySelector('.pw-got')!;
+      for (let q = 1; q <= qtys[i] && alive(); q++) {
+        got.textContent = String(q);
+        count++;
+        units.textContent = String(count);
+        await wait(280);
+      }
+      front.classList.add('ok');
+      scanBtn.textContent = '✓ Listo';
       const li = document.createElement('li');
-      li.innerHTML = `<i class="ok">✓</i><span>${name}</span><small>x${rand(1, 12)}</small>`;
-      list.prepend(li);
-      if (list.children.length > 5) list.lastElementChild?.remove();
-      count.textContent = `${i + 1}/${total}`;
-      prog.style.width = ((i + 1) / total) * 100 + '%';
-      await wait(350);
-      cam.classList.remove('hit');
+      li.innerHTML = `<b>✓</b>${list[i][1]} · ${locs[i]} · ×${qtys[i]}`;
+      log.prepend(li);
+      while (log.children.length > 7) log.lastElementChild?.remove();
+      bar.style.width = ((i + 1) / total) * 100 + '%';
+      await wait(550);
+      front.classList.add('gone');
+      if (back) {
+        back.classList.remove('back');
+        back.classList.add('front');
+      }
+      const old = front;
+      setTimeout(() => old.remove(), 500);
+      front = back;
+      if (i + 2 < total) {
+        back = mk(list[i + 2], locs[i + 2], qtys[i + 2]);
+        back.classList.add('back');
+        deck.prepend(back);
+      } else back = null as unknown as HTMLDivElement;
+      await wait(450);
     }
-    sku.textContent = '✓ Pedido completo';
-    await wait(1800);
-    prog.style.width = '0';
-    count.textContent = `0/${total}`;
+    scanBtn.textContent = '✓ Tarea completa · a control';
+    await wait(2200);
+    bar.style.width = '0';
+    units.textContent = '0';
   }
 };
 
@@ -273,75 +312,109 @@ const kanban: Animator = async ({ root, wait, alive }) => {
 
 
 /* ---------------- Ecosistema (ERP + canales) ---------------- */
-const ecoEvents: [string, string, string][] = [
-  // [nodo, texto, sentido] in = hacia el ERP, out = desde el ERP
-  ['ml', 'ML · venta #{n} · Auto a fricción x1', 'in'],
-  ['tn', 'TN · pedido #{n} · Rompecabezas 1000 pzs x2', 'in'],
-  ['b2b', 'Mayorista · pedido #{n} · 48 unidades', 'in'],
-  ['wms', 'WMS · picking #{n} listo para despachar', 'in'],
-  ['ml', 'ERP → ML · stock actualizado en 3 publicaciones', 'out'],
-  ['tn', 'ERP → TN · precio y stock sincronizados', 'out'],
-  ['wms', 'ERP → WMS · nueva orden de preparación', 'out'],
-  ['b2b', 'ERP → Mayorista · lista de precios actualizada', 'out'],
-];
+const ecoProducts = ['Auto a fricción', 'Rompecabezas 1000 pzs', 'Muñeco articulado', 'Pista de autos', 'Set de pintura', 'Peluche oso 40 cm', 'Bloques x120', 'Juego de mesa familiar', 'Masa para modelar x6', 'Pelota N°5'];
+const ecoBuyers = ['Jugueterías del Sur', 'Mundo Kids SRL', 'Bazar Central', 'La Casa del Juego'];
 const ecosystem: Animator = async ({ root, wait, alive }) => {
-  const svg = $<SVGSVGElement>(root, '.pe-map');
-  const dots = $<SVGGElement>(root, '.pe-dots');
-  const log = $(root, '.pe-log');
-  const stockEl = $<SVGTextElement>(root, '.pe-stock');
   const NS = 'http://www.w3.org/2000/svg';
-  let stock = rand(2400, 2600);
-  let n = rand(48000, 49000);
-  stockEl.textContent = `stock ${stock.toLocaleString('es-AR')}`;
-  log.innerHTML = '';
-  const colors: Record<string, string> = {};
-  root.querySelectorAll<SVGGElement>('.pe-node').forEach((g) => (colors[g.dataset.node!] = getComputedStyle(g).getPropertyValue('--c')));
+  const nodes = [...root.querySelectorAll<SVGGElement>('.pe-node')];
+  const beams = $<SVGGElement>(root, '.pe-beams');
+  const pulse = $<SVGCircleElement>(root, '.pe-pulse');
+  const coreS = $<SVGTextElement>(root, '.pe-core-s');
+  const feed = $(root, '.pe-feed');
+  const totalEl = $(root, '.pe-total');
+  const syncEl = $(root, '.pe-sync');
+  const color = (g: Element) => getComputedStyle(g).getPropertyValue('--c').trim();
+  const pos = new Map<string, [number, number]>();
+  let angle = 0, pAngle = 0, last = performance.now();
+  let running = true;
 
-  const travel = (id: string, dir: string) =>
+  // órbita: los nodos giran despacio alrededor del ERP (una vuelta por minuto)
+  const spin = () => {
+    if (!running) return;
+    const now = performance.now();
+    const dt = (now - last) / 1000;
+    last = now;
+    angle += (reduced ? 0 : 6) * dt; // grados por segundo
+    pAngle += (reduced ? 0 : 51) * dt;
+    nodes.forEach((g, i) => {
+      const a = ((angle + i * 72 - 90) * Math.PI) / 180;
+      const x = 130 + 100 * Math.cos(a), y = 130 + 100 * Math.sin(a);
+      pos.set(g.dataset.node!, [x, y]);
+      g.setAttribute('transform', `translate(${x} ${y})`);
+    });
+    const pa = ((pAngle - 90) * Math.PI) / 180;
+    pulse.setAttribute('cx', String(130 + 100 * Math.cos(pa)));
+    pulse.setAttribute('cy', String(130 + 100 * Math.sin(pa)));
+    requestAnimationFrame(spin);
+  };
+  requestAnimationFrame(spin);
+
+  const fly = (id: string, toCore: boolean) =>
     new Promise<void>((resolve) => {
-      const line = svg.querySelector<SVGLineElement>(`[data-link="${id}"]`)!;
-      const node = svg.querySelector<SVGGElement>(`[data-node="${id}"]`)!;
-      const x1 = +line.getAttribute('x2')!, y1 = +line.getAttribute('y2')!;
-      const [ax, ay, bx, by] = dir === 'in' ? [x1, y1, 200, 100] : [200, 100, x1, y1];
+      const g = nodes.find((n) => n.dataset.node === id)!;
+      const c = color(g);
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('class', 'pe-beam');
+      line.setAttribute('stroke', c);
       const dot = document.createElementNS(NS, 'circle');
-      dot.setAttribute('class', 'pe-dot');
-      dot.setAttribute('r', '3.2');
-      dot.setAttribute('fill', colors[id] || '#ff7a45');
-      dots.appendChild(dot);
-      line.classList.add('on');
-      node.classList.add('on');
-      const t0 = performance.now(), dur = reduced ? 1 : 900;
+      dot.setAttribute('r', '4');
+      dot.setAttribute('fill', c);
+      beams.append(line, dot);
+      g.classList.add('on');
+      const t0 = performance.now(), dur = reduced ? 1 : 800;
       const step = (t: number) => {
         const p = Math.min(1, (t - t0) / dur);
         const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const [nx, ny] = pos.get(id) || [130, 30];
+        const [ax, ay, bx, by] = toCore ? [nx, ny, 130, 130] : [130, 130, nx, ny];
+        line.setAttribute('x1', String(nx)); line.setAttribute('y1', String(ny));
+        line.setAttribute('x2', '130'); line.setAttribute('y2', '130');
         dot.setAttribute('cx', String(ax + (bx - ax) * e));
         dot.setAttribute('cy', String(ay + (by - ay) * e));
-        if (p < 1) requestAnimationFrame(step);
-        else {
-          dot.remove();
-          line.classList.remove('on');
-          node.classList.remove('on');
-          resolve();
-        }
+        if (p < 1 && alive()) requestAnimationFrame(step);
+        else { line.remove(); dot.remove(); g.classList.remove('on'); resolve(); }
       };
       requestAnimationFrame(step);
     });
 
-  let i = 0;
-  while (alive()) {
-    const [id, text, dir] = ecoEvents[i++ % ecoEvents.length];
-    await travel(id, dir);
-    if (!alive()) return;
-    if (dir === 'in' && id !== 'wms') {
-      stock -= rand(1, 6);
-      stockEl.textContent = `stock ${stock.toLocaleString('es-AR')}`;
+  let total = 0, sales = 0, synced = rand(7600, 7700);
+  feed.innerHTML = '';
+  totalEl.textContent = '$0';
+  syncEl.textContent = synced.toLocaleString('es-AR');
+  try {
+    while (alive()) {
+      // entra una venta por algún canal
+      const ch = pick(['ml', 'ml', 'ml', 'tn', 'tn', 'b2b']);
+      const g = nodes.find((n) => n.dataset.node === ch)!;
+      await fly(ch, true);
+      if (!alive()) break;
+      const isB2B = ch === 'b2b';
+      const qty = isB2B ? rand(12, 96) : rand(1, 3);
+      const amount = (isB2B ? rand(180, 900) * 1000 : rand(12, 85) * 1000 * qty);
+      total += amount; sales++;
+      countTo(totalEl, total, ars, 700);
+      coreS.textContent = `${sales} ventas`;
+      const li = document.createElement('li');
+      li.className = 'new';
+      li.style.setProperty('--c', color(g));
+      const now = new Date();
+      const hh = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const who = isB2B ? pick(ecoBuyers) : ch === 'ml' ? 'Mercado Libre' : 'Tienda Nube';
+      li.innerHTML = `<i class="pe-ch">${ch.toUpperCase()}</i><div><span>${pick(ecoProducts)} ×${qty}</span><small>${who} · ${hh}</small></div><span class="pe-amt">${ars(amount)}</span>`;
+      feed.querySelectorAll('.new').forEach((x) => x.classList.remove('new'));
+      feed.prepend(li);
+      while (feed.children.length > 6) feed.lastElementChild?.remove();
+      await wait(250);
+      // el ERP descuenta stock y lo empuja a los demás canales y al depósito
+      const others = ['ml', 'tn', 'b2b', 'wms'].filter((x) => x !== ch);
+      await Promise.all(others.map((o) => fly(o, false)));
+      synced += others.length;
+      syncEl.textContent = synced.toLocaleString('es-AR');
+      if (sales % 4 === 0 && alive()) await fly('arca', false); // factura electrónica
+      await wait(rand(500, 1100));
     }
-    const li = document.createElement('li');
-    const now = new Date();
-    li.innerHTML = `<small>${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}</small><b style="color:${colors[id]}">●</b>${text.replace('{n}', String(n++))}`;
-    log.prepend(li);
-    while (log.children.length > 3) log.lastElementChild?.remove();
-    await wait(450);
+  } finally {
+    running = false;
   }
 };
 
