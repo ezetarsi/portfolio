@@ -321,7 +321,9 @@ const ecosystem: Animator = async ({ root, wait, alive }) => {
     const countEl = $<SVGTextElement>(root, '.ev-count');
   const node = (id: string) => root.querySelector<SVGGElement>(`[data-node="${id}"]`)!;
   const color = (id: string) => getComputedStyle(node(id)).getPropertyValue('--c').trim();
-  let events = 0;
+  let events = 0, sales = 0, total = 0;
+  const totEl = $(root, '.ev-tot');
+  const nvEl = $(root, '.ev-nv');
   feed.innerHTML = '';
 
   // cometa desde el canal al ERP (o del ERP al canal), con estela
@@ -384,7 +386,17 @@ const ecosystem: Animator = async ({ root, wait, alive }) => {
     rate.textContent = String(Number(rate.textContent) + rand(1, 3));
     const li = document.createElement('li');
     li.style.setProperty('--c', color(id));
-    li.innerHTML = `<i></i><div><span>${title}</span><small>${sub} · ${hhmm()}</small></div><em>${amount ? ars(amount) : ''}</em>`;
+    if (amount) {
+      sales++; total += amount;
+      li.className = 'sale fresh';
+      li.innerHTML = `<i></i><div><span><b class="ev-badge">NUEVA VENTA</b>${title}</span><small>${sub} · ${hhmm()}</small></div><em>+${ars(amount)}</em>`;
+      countTo(totEl, total, ars, 700);
+      nvEl.textContent = `${sales} ventas`;
+      feed.querySelectorAll('.fresh').forEach((x) => x.classList.remove('fresh'));
+    } else {
+      li.className = 'other';
+      li.innerHTML = `<i></i><div><span>${title}</span><small>${sub} · ${hhmm()}</small></div><em></em>`;
+    }
     feed.prepend(li);
     while (feed.children.length > 7) feed.lastElementChild?.remove();
     const bub = node(id).querySelector<SVGGElement>('.ev-bubble')!;

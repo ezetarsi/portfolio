@@ -57,7 +57,8 @@ const arc = (i: number) => {
       ))}
     </svg>
     <div class="ev-feed-wrap">
-      <div class="ev-feed-h">Eventos</div>
+      <div class="ev-feed-h"><span><i class="ev-dot"></i>Ventas en vivo</span><b class="ev-tot">$0</b></div>
+      <div class="ev-feed-sub"><span class="ev-nv">0 ventas</span> hoy</div>
       <ul class="ev-feed"></ul>
     </div>
   </div>
@@ -96,7 +97,16 @@ const arc = (i: number) => {
   .ev-ripple { fill: none; stroke-width: 2; animation: ev-rip .9s ease-out forwards; }
   @keyframes ev-rip { from { r: 44; opacity: .9; } to { r: 74; opacity: 0; } }
   .ev-feed-wrap { display: flex; flex-direction: column; gap: 6px; min-height: 0; background: #11121a; border: 1px solid #1f2030; border-radius: 8px; padding: 8px; }
-  .ev-feed-h { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: #8e8aa3; }
+  .ev-feed-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: #ecebf5; font-weight: 600; }
+  .ev-feed-h b { font-size: 14px; letter-spacing: -.01em; text-transform: none; color: #34d399; font-variant-numeric: tabular-nums; }
+  .ev-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #ef4444; margin-right: 5px; animation: pulse 1.2s infinite; }
+  .ev-feed-sub { font-size: 8.5px; color: #8e8aa3; margin-top: -4px; }
+  .ev-feed li.sale { padding: 5px 6px; border-radius: 6px; background: #171823; border: 1px solid #23243a; }
+  .ev-feed li.sale.fresh { animation: pe-in .45s cubic-bezier(.2,.8,.2,1) both, ev-flash 1.8s ease-out; border-color: #34d399; }
+  @keyframes ev-flash { 0%, 30% { background: rgba(52,211,153,.18); } 100% { background: #171823; } }
+  .ev-badge { font: 700 6.5px var(--sans); letter-spacing: .06em; padding: 1px 4px; border-radius: 3px; background: #34d399; color: #062b1c; margin-right: 4px; vertical-align: 1px; }
+  .ev-feed li.sale em { color: #34d399; font-weight: 700; }
+  .ev-feed li.other { opacity: .65; padding: 0 6px; }
   .ev-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; align-content: start; overflow: hidden; mask-image: linear-gradient(black 70%, transparent); }
   .ev-feed li { display: grid; grid-template-columns: 6px 1fr auto; gap: 7px; align-items: center; animation: pe-in .45s cubic-bezier(.2,.8,.2,1) both; }
   .ev-feed li i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
