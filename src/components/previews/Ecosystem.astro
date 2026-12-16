@@ -49,7 +49,7 @@ const arc = (i: number) => {
             <text x={n.x - 18} y={n.y - 3} class="ev-name">{n.label}</text>
             <text x={n.x - 18} y={n.y + 8} class="ev-stat"><tspan class="ev-ok">● OK</tspan> · <tspan class="ev-rate">0</tspan>/h</text>
           </g>
-          <g class="ev-bubble" transform={`translate(${n.x} ${n.y < CY ? n.y + 24 : n.y - 24})`}>
+          <g class="ev-bubble" transform={`translate(${Math.min(W - 48, Math.max(48, n.x))} ${n.y < CY ? n.y + 25 : n.y - 25})`}>
             <rect x="-46" y="-8" width="92" height="15" rx="7.5" />
             <text y="2.5" text-anchor="middle"></text>
           </g>

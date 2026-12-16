@@ -466,6 +466,9 @@ const tms: Animator = async ({ root, alive }) => {
     let ang = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
     if (Number.isNaN(ang)) ang = 0;
     r.truck.setAttribute('transform', `translate(${p.x} ${p.y})`);
+    const tx = Math.min(300 - 37, Math.max(37, p.x)) - p.x;
+    const ty = p.y < 30 ? 38 : 0;
+    r.truck.querySelector('.tm-tag')!.setAttribute('transform', `translate(${tx} ${-19 + ty})`);
     r.truck.querySelector('.tm-arrow')!.setAttribute('transform', `rotate(${ang})`);
     r.done.style.strokeDashoffset = String(r.len - (r.back ? r.len : d));
   };
