@@ -311,125 +311,133 @@ const kanban: Animator = async ({ root, wait, alive }) => {
 };
 
 
-/* ---------------- Ecosistema (ERP + canales) ---------------- */
+/* ---------------- Ecosistema (réplica del "ecosistema en vivo" del ERP) ---------------- */
 const ecoProducts = ['Auto a fricción', 'Rompecabezas 1000 pzs', 'Muñeco articulado', 'Pista de autos', 'Set de pintura', 'Peluche oso 40 cm', 'Bloques x120', 'Juego de mesa familiar', 'Masa para modelar x6', 'Pelota N°5'];
 const ecoBuyers = ['Jugueterías del Sur', 'Mundo Kids SRL', 'Bazar Central', 'La Casa del Juego'];
 const ecosystem: Animator = async ({ root, wait, alive }) => {
   const NS = 'http://www.w3.org/2000/svg';
-  const nodes = [...root.querySelectorAll<SVGGElement>('.pe-node')];
-  const beams = $<SVGGElement>(root, '.pe-beams');
-  const pulse = $<SVGCircleElement>(root, '.pe-pulse');
-  const coreS = $<SVGTextElement>(root, '.pe-core-s');
-  const feed = $(root, '.pe-feed');
-  const totalEl = $(root, '.pe-total');
-  const syncEl = $(root, '.pe-sync');
-  const color = (g: Element) => getComputedStyle(g).getPropertyValue('--c').trim();
-  const pos = new Map<string, [number, number]>();
-  let angle = 0, pAngle = 0, last = performance.now();
-  let running = true;
+  const fx = $<SVGGElement>(root, '.ev-fx');
+  const feed = $(root, '.ev-feed');
+  const toasts = $(root, '.ev-toasts');
+  const countEl = $<SVGTextElement>(root, '.ev-count');
+  const node = (id: string) => root.querySelector<SVGGElement>(`[data-node="${id}"]`)!;
+  const color = (id: string) => getComputedStyle(node(id)).getPropertyValue('--c').trim();
+  let events = 0;
+  feed.innerHTML = '';
 
-  // órbita: los nodos giran despacio alrededor del ERP (una vuelta por minuto)
-  const spin = () => {
-    if (!running) return;
-    const now = performance.now();
-    const dt = (now - last) / 1000;
-    last = now;
-    angle += (reduced ? 0 : 6) * dt; // grados por segundo
-    pAngle += (reduced ? 0 : 51) * dt;
-    nodes.forEach((g, i) => {
-      const a = ((angle + i * 72 - 90) * Math.PI) / 180;
-      const x = 130 + 100 * Math.cos(a), y = 130 + 100 * Math.sin(a);
-      pos.set(g.dataset.node!, [x, y]);
-      g.setAttribute('transform', `translate(${x} ${y})`);
-    });
-    const pa = ((pAngle - 90) * Math.PI) / 180;
-    pulse.setAttribute('cx', String(130 + 100 * Math.cos(pa)));
-    pulse.setAttribute('cy', String(130 + 100 * Math.sin(pa)));
-    requestAnimationFrame(spin);
-  };
-  requestAnimationFrame(spin);
-
-  const fly = (id: string, toCore: boolean) =>
+  // cometa desde el canal al ERP (o del ERP al canal), con estela
+  const comet = (id: string, toCore = true, dur = 1150) =>
     new Promise<void>((resolve) => {
-      const g = nodes.find((n) => n.dataset.node === id)!;
-      const c = color(g);
-      const line = document.createElementNS(NS, 'line');
-      line.setAttribute('class', 'pe-beam');
-      line.setAttribute('stroke', c);
-      const dot = document.createElementNS(NS, 'circle');
-      dot.setAttribute('r', '4');
-      dot.setAttribute('fill', c);
-      beams.append(line, dot);
+      const g = node(id);
+      const nx = +g.dataset.x!, ny = +g.dataset.y!;
+      const c = color(id);
+      const [ax, ay, bx, by] = toCore ? [nx, ny, 150, 130] : [150, 130, nx, ny];
+      // curva suave: punto de control desplazado del medio
+      const mx = (ax + bx) / 2 + (by - ay) * 0.25, my = (ay + by) / 2 - (bx - ax) * 0.25;
+      const tail = [...Array(6)].map((_, k) => {
+        const d = document.createElementNS(NS, 'circle');
+        d.setAttribute('r', String(3.6 - k * 0.5));
+        d.setAttribute('fill', c);
+        d.setAttribute('opacity', String(1 - k * 0.16));
+        fx.appendChild(d);
+        return d;
+      });
       g.classList.add('on');
-      const t0 = performance.now(), dur = reduced ? 1 : 800;
+      const t0 = performance.now();
+      const at = (t: number) => {
+        const u = 1 - t;
+        return [u * u * ax + 2 * u * t * mx + t * t * bx, u * u * ay + 2 * u * t * my + t * t * by];
+      };
       const step = (t: number) => {
-        const p = Math.min(1, (t - t0) / dur);
-        const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-        const [nx, ny] = pos.get(id) || [130, 30];
-        const [ax, ay, bx, by] = toCore ? [nx, ny, 130, 130] : [130, 130, nx, ny];
-        line.setAttribute('x1', String(nx)); line.setAttribute('y1', String(ny));
-        line.setAttribute('x2', '130'); line.setAttribute('y2', '130');
-        dot.setAttribute('cx', String(ax + (bx - ax) * e));
-        dot.setAttribute('cy', String(ay + (by - ay) * e));
+        const p = Math.min(1, (t - t0) / (reduced ? 1 : dur));
+        const e = 1 - Math.pow(1 - p, 2);
+        tail.forEach((d, k) => {
+          const [x, y] = at(Math.max(0, e - k * 0.035));
+          d.setAttribute('cx', String(x));
+          d.setAttribute('cy', String(y));
+        });
         if (p < 1 && alive()) requestAnimationFrame(step);
-        else { line.remove(); dot.remove(); g.classList.remove('on'); resolve(); }
+        else {
+          tail.forEach((d) => d.remove());
+          g.classList.remove('on');
+          if (toCore) {
+            const r = document.createElementNS(NS, 'circle');
+            r.setAttribute('class', 'ev-ripple');
+            r.setAttribute('cx', '150'); r.setAttribute('cy', '130'); r.setAttribute('r', '36');
+            r.setAttribute('stroke', c);
+            fx.appendChild(r);
+            setTimeout(() => r.remove(), 950);
+          }
+          resolve();
+        }
       };
       requestAnimationFrame(step);
     });
 
-  let total = 0, sales = 0, synced = rand(7600, 7700);
-  feed.innerHTML = '';
-  totalEl.textContent = '$0';
-  syncEl.textContent = synced.toLocaleString('es-AR');
-  try {
-    while (alive()) {
-      // entra una venta por algún canal
-      const ch = pick(['ml', 'ml', 'ml', 'tn', 'tn', 'b2b']);
-      const g = nodes.find((n) => n.dataset.node === ch)!;
-      await fly(ch, true);
-      if (!alive()) break;
-      const isB2B = ch === 'b2b';
-      const qty = isB2B ? rand(12, 96) : rand(1, 3);
-      const amount = (isB2B ? rand(180, 900) * 1000 : rand(12, 85) * 1000 * qty);
-      total += amount; sales++;
-      countTo(totalEl, total, ars, 700);
-      coreS.textContent = `${sales} ventas`;
-      const li = document.createElement('li');
-      li.className = 'new';
-      li.style.setProperty('--c', color(g));
-      const now = new Date();
-      const hh = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const who = isB2B ? pick(ecoBuyers) : ch === 'ml' ? 'Mercado Libre' : 'Tienda Nube';
-      li.innerHTML = `<i class="pe-ch">${ch.toUpperCase()}</i><div><span>${pick(ecoProducts)} ×${qty}</span><small>${who} · ${hh}</small></div><span class="pe-amt">${ars(amount)}</span>`;
-      feed.querySelectorAll('.new').forEach((x) => x.classList.remove('new'));
-      feed.prepend(li);
-      while (feed.children.length > 6) feed.lastElementChild?.remove();
-      await wait(250);
-      // el ERP descuenta stock y lo empuja a los demás canales y al depósito
-      const others = ['ml', 'tn', 'b2b', 'wms'].filter((x) => x !== ch);
-      await Promise.all(others.map((o) => fly(o, false)));
-      synced += others.length;
-      syncEl.textContent = synced.toLocaleString('es-AR');
-      if (sales % 4 === 0 && alive()) await fly('arca', false); // factura electrónica
-      await wait(rand(500, 1100));
+  const hhmm = () => {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+  const push = (id: string, title: string, sub: string, amount?: number) => {
+    events++;
+    countEl.textContent = `${events} eventos · última hora`;
+    const li = document.createElement('li');
+    li.style.setProperty('--c', color(id));
+    li.innerHTML = `<i></i><div><span>${title}</span><small>${sub} · ${hhmm()}</small></div><em>${amount ? ars(amount) : ''}</em>`;
+    feed.prepend(li);
+    while (feed.children.length > 7) feed.lastElementChild?.remove();
+    const t = document.createElement('div');
+    t.className = 'ev-toast';
+    t.style.setProperty('--c', color(id));
+    t.innerHTML = amount ? `<b>${sub}</b> · ${title} · ${ars(amount)}` : `<b>${sub}</b> · ${title}`;
+    toasts.innerHTML = '';
+    toasts.appendChild(t);
+  };
+
+  // arranca con algo de historia para que no se vea vacío
+  push('ml', 'Auto a fricción ×1', 'Mercado Libre', 38000);
+  push('dep', 'Picking #48211 despachado', 'Depósito');
+
+  while (alive()) {
+    await wait(rand(1600, 2600)); // en la app real es cada 6 a 12 s; acá más seguido
+    if (!alive()) break;
+    const kind = pick(['ml', 'ml', 'ml', 'tn', 'tn', 'may', 'dep', 'arca']);
+    if (kind === 'ml' || kind === 'tn') {
+      const q = rand(1, 3);
+      await comet(kind);
+      push(kind, `${pick(ecoProducts)} ×${q}`, kind === 'ml' ? 'Mercado Libre' : 'Tienda Nube', rand(12, 85) * 1000 * q);
+      await wait(300);
+      await Promise.all(['ml', 'tn', 'may'].filter((x) => x !== kind).map((x) => comet(x, false, 900)));
+    } else if (kind === 'may') {
+      await comet('may');
+      push('may', `Pedido de ${pick(ecoBuyers)}`, 'Mayorista', rand(180, 900) * 1000);
+    } else if (kind === 'dep') {
+      await comet('dep');
+      push('dep', `Picking #${rand(48200, 48900)} listo para despachar`, 'Depósito');
+    } else {
+      await comet('arca', false);
+      push('arca', `Factura A 0003-${String(rand(1200, 1900)).padStart(8, '0')} con CAE`, 'ARCA');
     }
-  } finally {
-    running = false;
   }
 };
 
-/* ---------------- TMS (rutas y camiones) ---------------- */
-const tms: Animator = async ({ root, wait, alive }) => {
+/* ---------------- TMS (réplica del mapa en vivo) ---------------- */
+const tms: Animator = async ({ root, alive }) => {
   const groups = [...root.querySelectorAll<SVGGElement>('[data-route]')];
-  const routes = groups.map((g, k) => {
-    const path = g.querySelector<SVGPathElement>('.tm-path')!;
+  type R = {
+    g: SVGGElement; path: SVGPathElement; done: SVGPathElement; stops: SVGCircleElement[]; at: number[]; len: number;
+    truck: SVGGElement; tag: SVGTextElement; row: HTMLElement; d: number; speed: number; pause: number; next: number; delay: number; back: boolean;
+  };
+  const routes: R[] = groups.map((g, k) => {
+    const path = g.querySelector<SVGPathElement>('.tm-rest')!;
+    const done = g.querySelector<SVGPathElement>('.tm-done')!;
     const stops = [...g.querySelectorAll<SVGCircleElement>('.tm-stop')];
     const len = path.getTotalLength();
-    // distancia sobre la ruta de cada parada
+    done.style.strokeDasharray = `${len} ${len}`;
     const at = stops.map((s) => {
       const sx = +s.getAttribute('cx')!, sy = +s.getAttribute('cy')!;
       let best = 0, bd = Infinity;
-      for (let d = 0; d <= len; d += 1) {
+      for (let d = 0; d <= len; d += 0.5) {
         const p = path.getPointAtLength(d);
         const dd = (p.x - sx) ** 2 + (p.y - sy) ** 2;
         if (dd < bd) { bd = dd; best = d; }
@@ -437,62 +445,85 @@ const tms: Animator = async ({ root, wait, alive }) => {
       return best;
     });
     return {
-      g, path, stops, at, len,
+      g, path, done, stops, at, len,
       truck: g.querySelector<SVGGElement>('.tm-truck')!,
+      tag: g.querySelector<SVGTextElement>('.tm-tag text')!,
       row: root.querySelector<HTMLElement>(`[data-row="${g.dataset.route}"]`)!,
-      d: 0,
-      speed: 9 + k * 1.7 + Math.random() * 3, // px por segundo
-      pause: 0,
-      done: 0,
-      delay: k * 1.2,
+      d: 0, speed: 8 + k * 1.5 + Math.random() * 3, pause: 0, next: 0, delay: 0.4 + k * 1.6, back: false,
     };
   });
-  const reset = (r: (typeof routes)[number]) => {
-    r.d = 0; r.done = 0; r.pause = 0;
-    r.stops.forEach((s) => s.classList.remove('done'));
-    const p0 = r.path.getPointAtLength(0);
-    r.truck.setAttribute('transform', `translate(${p0.x} ${p0.y})`);
+  const place = (r: R) => {
+    const d = Math.max(0, Math.min(r.len, r.d));
+    const p = r.path.getPointAtLength(d);
+    const q = r.path.getPointAtLength(Math.min(r.len, d + (r.back ? -1 : 1)));
+    let ang = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
+    if (r.back) ang += 180;
+    if (Number.isNaN(ang)) ang = 0;
+    r.truck.setAttribute('transform', `translate(${p.x} ${p.y})`);
+    r.truck.querySelector('.tm-arrow')!.setAttribute('transform', `rotate(${ang})`);
+    r.done.style.strokeDashoffset = String(r.len - (r.back ? r.len : d));
+  };
+  const reset = (r: R) => {
+    r.d = 0; r.next = 0; r.pause = 0; r.back = false;
+    r.stops.forEach((s) => s.classList.remove('dest', 'ok', 'fail'));
+    r.g.classList.add('planned');
+    r.truck.classList.add('home');
+    place(r);
+  };
+  const setRow = (r: R, st: string) => {
+    r.row.querySelector('.tm-st')!.textContent = st;
+    r.row.querySelector('.tm-n')!.textContent = `${r.stops.filter((s) => s.classList.contains('ok')).length}/${r.stops.length}`;
   };
   routes.forEach(reset);
-  const setRow = (r: (typeof routes)[number], st: string) => {
-    r.row.querySelector('.tm-st')!.textContent = st;
-    r.row.querySelector('.tm-n')!.textContent = `${r.done}/${r.stops.length}`;
-  };
-  const eta = (r: (typeof routes)[number]) => {
-    const mins = Math.max(1, Math.round(((r.len - r.d) / r.speed) * 1.4));
-    const t = new Date(Date.now() + mins * 60000);
-    return `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
-  };
 
   let last = performance.now();
   while (alive()) {
-    await new Promise((r) => requestAnimationFrame(r));
+    await new Promise((res) => requestAnimationFrame(res));
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000) * (reduced ? 0.3 : 1);
     last = now;
     for (const r of routes) {
-      if (r.delay > 0) { r.delay -= dt; setRow(r, 'Cargando en depósito'); continue; }
-      if (r.pause > 0) { r.pause -= dt; continue; }
-      if (r.done >= r.stops.length) {
-        // vuelve al depósito y arranca de nuevo
-        r.d -= r.speed * 2.2 * dt;
-        if (r.d <= 0) { reset(r); r.delay = 1.5; }
-        else setRow(r, 'Volviendo al depósito');
+      if (r.delay > 0) {
+        r.delay -= dt;
+        setRow(r, 'Cargando en depósito');
+        if (r.delay <= 0) { r.g.classList.remove('planned'); r.truck.classList.remove('home'); }
+        continue;
+      }
+      if (r.pause > 0) {
+        r.pause -= dt;
+        if (r.pause <= 0) {
+          const s = r.stops[r.next];
+          const ok = Math.random() > 0.12;
+          s.classList.remove('dest');
+          s.classList.add(ok ? 'ok' : 'fail');
+          r.truck.classList.remove('stopped');
+          r.next++;
+          if (r.next >= r.stops.length) { r.back = true; }
+        }
+        continue;
+      }
+      if (r.back) {
+        r.d -= r.speed * 2.4 * dt;
+        r.tag.textContent = 'vuelve';
+        setRow(r, 'Volviendo al depósito');
+        if (r.d <= 0) { reset(r); r.delay = 2; }
       } else {
         r.d = Math.min(r.len, r.d + r.speed * dt);
-        if (r.d >= r.at[r.done]) {
-          r.stops[r.done].classList.add('done');
-          r.done++;
-          r.pause = 1.1;
-          setRow(r, r.done >= r.stops.length ? 'Ruta completa' : `Entregando · parada ${r.done}`);
-          continue;
+        const target = r.at[r.next];
+        const mins = Math.max(1, Math.ceil((target - r.d) / r.speed / 1.2));
+        r.tag.textContent = `${mins} min`;
+        const eta = new Date(Date.now() + mins * 60000);
+        setRow(r, `Parada ${r.next + 1} · llega ${String(eta.getHours()).padStart(2, '0')}:${String(eta.getMinutes()).padStart(2, '0')}`);
+        if (r.d >= target) {
+          r.d = target;
+          r.stops[r.next].classList.add('dest');
+          r.truck.classList.add('stopped');
+          r.tag.textContent = 'entregando';
+          setRow(r, `En destino · parada ${r.next + 1}`);
+          r.pause = 1.4;
         }
-        setRow(r, `En camino · ETA ${eta(r)}`);
       }
-      const p = r.path.getPointAtLength(Math.max(0, r.d));
-      const q = r.path.getPointAtLength(Math.max(0, Math.min(r.len, r.d + 1)));
-      const ang = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
-      r.truck.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ang})`);
+      place(r);
     }
   }
 };

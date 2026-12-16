@@ -1,72 +1,99 @@
 ---
 import Frame from './Frame.astro';
-// Réplica de la vista del ecosistema: el ERP al centro y los canales orbitando.
+// Réplica del "ecosistema en vivo" del ERP: dos anillos girando en sentidos opuestos,
+// los canales flotando alrededor y el ERP al centro.
 const nodes = [
-  { id: 'ml', label: 'ML', color: '#e8c547' },
-  { id: 'tn', label: 'TN', color: '#4fc3d9' },
-  { id: 'b2b', label: 'B2B', color: '#e879a8' },
-  { id: 'wms', label: 'WMS', color: '#5cc98a' },
-  { id: 'arca', label: 'ARCA', color: '#a39e94' },
+  { id: 'ml', label: 'Mercado Libre', short: 'ML', color: '#ffe600', ink: '#2d2a00', a: -90 },
+  { id: 'tn', label: 'Tienda Nube', short: 'TN', color: '#3b82f6', ink: '#fff', a: -18 },
+  { id: 'may', label: 'Mayorista', short: 'B2B', color: '#f97316', ink: '#fff', a: 54 },
+  { id: 'dep', label: 'Depósito', short: 'WMS', color: '#10b981', ink: '#fff', a: 126 },
+  { id: 'arca', label: 'ARCA', short: 'ARCA', color: '#f43f5e', ink: '#fff', a: 198 },
 ];
+const R = 98;
+const pos = nodes.map((n) => ({
+  ...n,
+  x: 150 + R * Math.cos((n.a * Math.PI) / 180),
+  y: 130 + R * 0.86 * Math.sin((n.a * Math.PI) / 180),
+}));
 ---
 
-<Frame label="erp · canales en vivo" kind="ecosystem">
-  <div class="pe">
-    <svg class="pe-orbit" viewBox="0 0 260 260">
-      <circle class="pe-ring" cx="130" cy="130" r="100" />
-      <circle class="pe-ring" cx="130" cy="130" r="62" />
-      <circle class="pe-pulse" r="3" cx="130" cy="30" />
-      <g class="pe-beams"></g>
-      {nodes.map((n) => (
-        <g class="pe-node" data-node={n.id} style={`--c:${n.color}`}>
-          <circle r="22" />
-          <text y="4" text-anchor="middle">{n.label}</text>
+<Frame label="erp · inicio" kind="ecosystem">
+  <div class="ev">
+    <div class="ev-stage">
+      <svg class="ev-svg" viewBox="0 0 300 260">
+        <defs>
+          <radialGradient id="ev-glow"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".35" /><stop offset="1" stop-color="#8b5cf6" stop-opacity="0" /></radialGradient>
+        </defs>
+        <circle cx="150" cy="130" r="80" fill="url(#ev-glow)" />
+        <g class="ev-ring ev-r1"><ellipse cx="150" cy="130" rx="98" ry="84" /></g>
+        <g class="ev-ring ev-r2"><ellipse cx="150" cy="130" rx="64" ry="56" /></g>
+        <g class="ev-fx"></g>
+        {pos.map((n) => (
+          <g class="ev-node" data-node={n.id} data-x={n.x} data-y={n.y} style={`--c:${n.color};--i:${n.a}`}>
+            <g class="ev-float">
+              <circle class="ev-halo" cx={n.x} cy={n.y} r="24" />
+              <circle class="ev-ball" cx={n.x} cy={n.y} r="19" />
+              <text x={n.x} y={n.y + 3.5} text-anchor="middle" fill={n.ink}>{n.short}</text>
+            </g>
+          </g>
+        ))}
+        <g class="ev-core">
+          <circle cx="150" cy="130" r="36" />
+          <text x="150" y="124" text-anchor="middle" class="ev-core-t">ERP</text>
+          <text x="150" y="137" text-anchor="middle" class="ev-live">● En vivo</text>
+          <text x="150" y="149" text-anchor="middle" class="ev-count">0 eventos · última hora</text>
         </g>
-      ))}
-      <g class="pe-core">
-        <circle cx="130" cy="130" r="40" />
-        <text x="130" y="127" text-anchor="middle" class="pe-core-t">ERP</text>
-        <text x="130" y="143" text-anchor="middle" class="pe-core-s">0 ventas</text>
-      </g>
-    </svg>
-    <div class="pe-side">
-      <div class="pe-kpis">
-        <div><span>Facturado hoy</span><b class="pe-total">$0</b></div>
-        <div><span>Stock sincronizado</span><b class="pe-sync">0</b></div>
-      </div>
-      <ul class="pe-feed"></ul>
+      </svg>
+      <div class="ev-toasts"></div>
+    </div>
+    <div class="ev-feed-wrap">
+      <div class="ev-feed-h">Eventos</div>
+      <ul class="ev-feed"></ul>
     </div>
   </div>
 </Frame>
 
 <style is:global>
-  .pe { display: grid; grid-template-columns: 1fr 1.05fr; gap: 12px; height: 100%; align-items: center; }
-  .pe-orbit { width: 100%; height: 100%; max-height: 100%; overflow: visible; }
-  .pe-ring { fill: none; stroke: #3a3733; stroke-dasharray: 2 6; }
-  .pe-pulse { fill: var(--accent); }
-  .pe-node circle { fill: #201f1c; stroke: #3a3733; stroke-width: 1; transition: stroke .3s, fill .3s; }
-  .pe-node text { fill: var(--text); font: 600 10.5px var(--sans); }
-  .pe-node.on circle { stroke: var(--c); stroke-width: 2; fill: #2a2723; }
-  .pe-core circle { fill: #262420; stroke: var(--accent); stroke-width: 1.6; }
-  .pe-core-t { fill: var(--text); font: 700 14px var(--sans); }
-  .pe-core-s { fill: var(--dim); font: 500 9.5px var(--sans); }
-  .pe-beam { stroke-width: 1.4; stroke-dasharray: 3 3; opacity: .8; }
-  .pe-side { display: flex; flex-direction: column; gap: 8px; height: 100%; min-width: 0; }
-  .pe-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .pe-kpis div { background: rgba(255,255,255,.035); border-radius: 6px; padding: 6px 8px; display: grid; }
-  .pe-kpis span { color: var(--dim); font-size: 9px; }
-  .pe-kpis b { font-size: 14px; font-variant-numeric: tabular-nums; }
-  .pe-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; overflow: hidden; flex: 1; align-content: start; mask-image: linear-gradient(black 70%, transparent); }
-  .pe-feed li { display: grid; grid-template-columns: auto 1fr auto; gap: 7px; align-items: center; padding: 6px 8px; border-radius: 7px; background: #201f1c; border: 1px solid #2c2a26; animation: pe-in .45s cubic-bezier(.2,.8,.2,1) both; }
-  .pe-feed li.new { border-color: var(--c); }
-  .pe-ch { font: 600 8.5px var(--mono); padding: 2px 5px; border-radius: 4px; color: #151412; background: var(--c); }
-  .pe-feed li div { display: grid; min-width: 0; line-height: 1.3; }
-  .pe-feed li div span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pe-feed li small { color: var(--dim); font-size: 9px; }
-  .pe-amt { font-variant-numeric: tabular-nums; font-weight: 600; }
-  @keyframes pe-in { from { opacity: 0; transform: translateY(-10px) scale(.97); } }
+  [data-preview='ecosystem'] .screen { background: #0a0b10; }
+  .ev { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; height: 100%; }
+  .ev-stage { position: relative; min-height: 0; }
+  .ev-svg { width: 100%; height: 100%; overflow: visible; }
+  .ev-ring ellipse { fill: none; stroke: rgba(139, 92, 246, .45); stroke-width: 1; stroke-dasharray: 2 7; }
+  .ev-ring { transform-origin: 150px 130px; }
+  .ev-r1 { animation: ev-spin 40s linear infinite; }
+  .ev-r2 { animation: ev-spin 28s linear infinite reverse; }
+  .ev-r2 ellipse { stroke: rgba(255,255,255,.18); }
+  @keyframes ev-spin { to { transform: rotate(360deg); } }
+  .ev-float { animation: ev-bob 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.02s); }
+  @keyframes ev-bob { 50% { transform: translateY(-4px); } }
+  .ev-ball { fill: var(--c); }
+  .ev-halo { fill: var(--c); opacity: .14; transition: opacity .3s, r .3s; }
+  .ev-node.on .ev-halo { opacity: .4; }
+  .ev-node text { font: 700 8.5px var(--sans); }
+  .ev-core circle { fill: #13131c; stroke: #8b5cf6; stroke-width: 1.6; }
+  .ev-core-t { fill: #fff; font: 800 15px var(--sans); }
+  .ev-live { fill: #10b981; font: 600 7.5px var(--sans); }
+  .ev-count { fill: #8e8aa3; font: 500 6.5px var(--sans); }
+  .ev-ripple { fill: none; stroke-width: 2; animation: ev-rip .9s ease-out forwards; transform-origin: 150px 130px; }
+  @keyframes ev-rip { from { r: 36; opacity: .9; } to { r: 70; opacity: 0; } }
+  .ev-toasts { position: absolute; left: 0; right: 0; bottom: 2px; display: grid; justify-items: center; pointer-events: none; }
+  .ev-toast {
+    font-size: 9.5px; padding: 4px 9px; border-radius: 999px; background: rgba(19,19,28,.92);
+    border: 1px solid var(--c); color: #e8e6f0; white-space: nowrap; animation: ev-toast 4.6s ease forwards;
+  }
+  .ev-toast b { color: var(--c); }
+  @keyframes ev-toast { 0% { opacity: 0; transform: translateY(6px); } 8%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
+  .ev-feed-wrap { display: flex; flex-direction: column; gap: 6px; min-height: 0; background: #11121a; border: 1px solid #1f2030; border-radius: 8px; padding: 8px; }
+  .ev-feed-h { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: #8e8aa3; }
+  .ev-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; align-content: start; overflow: hidden; mask-image: linear-gradient(black 70%, transparent); }
+  .ev-feed li { display: grid; grid-template-columns: 6px 1fr auto; gap: 7px; align-items: center; animation: pe-in .45s cubic-bezier(.2,.8,.2,1) both; }
+  .ev-feed li i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+  .ev-feed li div { display: grid; min-width: 0; line-height: 1.3; }
+  .ev-feed li span { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e8e6f0; }
+  .ev-feed li small { font-size: 8.5px; color: #8e8aa3; }
+  .ev-feed li em { font-style: normal; font-size: 10px; font-variant-numeric: tabular-nums; color: #e8e6f0; }
+  @keyframes pe-in { from { opacity: 0; transform: translateY(-8px); } }
   @media (max-width: 560px) {
-    .pe { grid-template-columns: 1fr; grid-template-rows: 150px 1fr; }
-    .pe-orbit { height: 150px; }
+    .ev { grid-template-columns: 1fr; grid-template-rows: 1fr 86px; }
   }
 </style>
