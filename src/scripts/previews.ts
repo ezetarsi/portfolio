@@ -318,8 +318,7 @@ const ecosystem: Animator = async ({ root, wait, alive }) => {
   const NS = 'http://www.w3.org/2000/svg';
   const fx = $<SVGGElement>(root, '.ev-fx');
   const feed = $(root, '.ev-feed');
-  const toasts = $(root, '.ev-toasts');
-  const countEl = $<SVGTextElement>(root, '.ev-count');
+    const countEl = $<SVGTextElement>(root, '.ev-count');
   const node = (id: string) => root.querySelector<SVGGElement>(`[data-node="${id}"]`)!;
   const color = (id: string) => getComputedStyle(node(id)).getPropertyValue('--c').trim();
   let events = 0;
@@ -331,7 +330,7 @@ const ecosystem: Animator = async ({ root, wait, alive }) => {
       const g = node(id);
       const nx = +g.dataset.x!, ny = +g.dataset.y!;
       const c = color(id);
-      const [ax, ay, bx, by] = toCore ? [nx, ny, 150, 130] : [150, 130, nx, ny];
+      const [ax, ay, bx, by] = toCore ? [nx, ny, 170, 125] : [170, 125, nx, ny];
       // curva suave: punto de control desplazado del medio
       const mx = (ax + bx) / 2 + (by - ay) * 0.25, my = (ay + by) / 2 - (bx - ax) * 0.25;
       const tail = [...Array(6)].map((_, k) => {
@@ -363,7 +362,7 @@ const ecosystem: Animator = async ({ root, wait, alive }) => {
           if (toCore) {
             const r = document.createElementNS(NS, 'circle');
             r.setAttribute('class', 'ev-ripple');
-            r.setAttribute('cx', '150'); r.setAttribute('cy', '130'); r.setAttribute('r', '36');
+            r.setAttribute('cx', '170'); r.setAttribute('cy', '125'); r.setAttribute('r', '44');
             r.setAttribute('stroke', c);
             fx.appendChild(r);
             setTimeout(() => r.remove(), 950);
@@ -380,20 +379,23 @@ const ecosystem: Animator = async ({ root, wait, alive }) => {
   };
   const push = (id: string, title: string, sub: string, amount?: number) => {
     events++;
-    countEl.textContent = `${events} eventos · última hora`;
+    countEl.textContent = `${events} eventos`;
+    const rate = node(id).querySelector('.ev-rate')!;
+    rate.textContent = String(Number(rate.textContent) + rand(1, 3));
     const li = document.createElement('li');
     li.style.setProperty('--c', color(id));
     li.innerHTML = `<i></i><div><span>${title}</span><small>${sub} · ${hhmm()}</small></div><em>${amount ? ars(amount) : ''}</em>`;
     feed.prepend(li);
     while (feed.children.length > 7) feed.lastElementChild?.remove();
-    const t = document.createElement('div');
-    t.className = 'ev-toast';
-    t.style.setProperty('--c', color(id));
-    t.innerHTML = amount ? `<b>${sub}</b> · ${title} · ${ars(amount)}` : `<b>${sub}</b> · ${title}`;
-    toasts.innerHTML = '';
-    toasts.appendChild(t);
+    const bub = node(id).querySelector<SVGGElement>('.ev-bubble')!;
+    const txt = amount ? `${title} · ${ars(amount)}` : title;
+    bub.querySelector('text')!.textContent = txt.length > 30 ? txt.slice(0, 29) + '…' : txt;
+    bub.classList.add('show');
+    clearTimeout((bub as any)._t);
+    (bub as any)._t = setTimeout(() => bub.classList.remove('show'), 4600);
   };
 
+  root.querySelectorAll('.ev-rate').forEach((r) => (r.textContent = String(rand(3, 40))));
   // arranca con algo de historia para que no se vea vacío
   push('ml', 'Auto a fricción ×1', 'Mercado Libre', 38000);
   push('dep', 'Picking #48211 despachado', 'Depósito');
@@ -422,11 +424,14 @@ const ecosystem: Animator = async ({ root, wait, alive }) => {
 };
 
 /* ---------------- TMS (réplica del mapa en vivo) ---------------- */
+const tmsClients = ['Kiosco Don Pepe', 'Jugueterías del Sur', 'Bazar Central', 'Librería Arcoíris', 'Mundo Kids', 'La Casa del Juego', 'Distribuidora Norte', 'Polirrubro Mitre', 'Juguetes Lili', 'Maxikiosco 24'];
 const tms: Animator = async ({ root, alive }) => {
   const groups = [...root.querySelectorAll<SVGGElement>('[data-route]')];
+  const alertEl = $(root, '.tm-alert');
   type R = {
     g: SVGGElement; path: SVGPathElement; done: SVGPathElement; stops: SVGCircleElement[]; at: number[]; len: number;
-    truck: SVGGElement; tag: SVGTextElement; row: HTMLElement; d: number; speed: number; pause: number; next: number; delay: number; back: boolean;
+    truck: SVGGElement; l1: SVGTextElement; l2: SVGTextElement; row: HTMLElement; name: string; plate: string;
+    d: number; speed: number; pause: number; next: number; delay: number; back: boolean; dest: string[]; late: number; stuck: number;
   };
   const routes: R[] = groups.map((g, k) => {
     const path = g.querySelector<SVGPathElement>('.tm-rest')!;
@@ -447,24 +452,26 @@ const tms: Animator = async ({ root, alive }) => {
     return {
       g, path, done, stops, at, len,
       truck: g.querySelector<SVGGElement>('.tm-truck')!,
-      tag: g.querySelector<SVGTextElement>('.tm-tag text')!,
+      l1: g.querySelector<SVGTextElement>('.tm-l1')!,
+      l2: g.querySelector<SVGTextElement>('.tm-l2')!,
       row: root.querySelector<HTMLElement>(`[data-row="${g.dataset.route}"]`)!,
-      d: 0, speed: 8 + k * 1.5 + Math.random() * 3, pause: 0, next: 0, delay: 0.4 + k * 1.6, back: false,
+      name: (g.dataset.name || '').split(' · ')[0], plate: ['AE 412 KD', 'AF 087 RT', 'AD 933 LM', 'AG 120 PX'][k],
+      d: 0, speed: 8 + k * 1.5 + Math.random() * 3, pause: 0, next: 0, delay: 0.4 + k * 1.6, back: false, dest: [], late: 0, stuck: 0,
     };
   });
   const place = (r: R) => {
     const d = Math.max(0, Math.min(r.len, r.d));
     const p = r.path.getPointAtLength(d);
-    const q = r.path.getPointAtLength(Math.min(r.len, d + (r.back ? -1 : 1)));
+    const q = r.path.getPointAtLength(Math.min(r.len, Math.max(0, d + (r.back ? -1 : 1))));
     let ang = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
-    if (r.back) ang += 180;
     if (Number.isNaN(ang)) ang = 0;
     r.truck.setAttribute('transform', `translate(${p.x} ${p.y})`);
     r.truck.querySelector('.tm-arrow')!.setAttribute('transform', `rotate(${ang})`);
     r.done.style.strokeDashoffset = String(r.len - (r.back ? r.len : d));
   };
   const reset = (r: R) => {
-    r.d = 0; r.next = 0; r.pause = 0; r.back = false;
+    r.d = 0; r.next = 0; r.pause = 0; r.back = false; r.late = rand(-2, 6); r.stuck = 0;
+    r.dest = [...tmsClients].sort(() => Math.random() - 0.5).slice(0, r.stops.length);
     r.stops.forEach((s) => s.classList.remove('dest', 'ok', 'fail'));
     r.g.classList.add('planned');
     r.truck.classList.add('home');
@@ -474,6 +481,18 @@ const tms: Animator = async ({ root, alive }) => {
     r.row.querySelector('.tm-st')!.textContent = st;
     r.row.querySelector('.tm-n')!.textContent = `${r.stops.filter((s) => s.classList.contains('ok')).length}/${r.stops.length}`;
   };
+  const clock = (secs: number) => `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(Math.floor(secs % 60)).padStart(2, '0')}`;
+  const label = (r: R, kmh: number, secs: number | null, dest: string) => {
+    const late = r.late > 0 ? ` <tspan class="late">+${r.late}'</tspan>` : '';
+    r.l1.innerHTML = `${r.name.replace('Camión ', 'M')} · ${kmh} km/h${secs !== null ? ' · ' + clock(secs) : ''}${late}`;
+    r.l2.textContent = dest;
+  };
+  let alertT = 0;
+  const showAlert = (txt: string) => {
+    alertEl.textContent = txt;
+    alertEl.hidden = false;
+    alertT = 3.5;
+  };
   routes.forEach(reset);
 
   let last = performance.now();
@@ -482,10 +501,11 @@ const tms: Animator = async ({ root, alive }) => {
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000) * (reduced ? 0.3 : 1);
     last = now;
+    if (alertT > 0) { alertT -= dt; if (alertT <= 0) alertEl.hidden = true; }
     for (const r of routes) {
       if (r.delay > 0) {
         r.delay -= dt;
-        setRow(r, 'Cargando en depósito');
+        setRow(r, `${r.plate} · cargando`);
         if (r.delay <= 0) { r.g.classList.remove('planned'); r.truck.classList.remove('home'); }
         continue;
       }
@@ -493,34 +513,36 @@ const tms: Animator = async ({ root, alive }) => {
         r.pause -= dt;
         if (r.pause <= 0) {
           const s = r.stops[r.next];
-          const ok = Math.random() > 0.12;
+          const ok = Math.random() > 0.15;
           s.classList.remove('dest');
           s.classList.add(ok ? 'ok' : 'fail');
+          if (!ok) showAlert(`⚠ ${r.name}: ${r.dest[r.next]} no recibió (cerrado)`);
           r.truck.classList.remove('stopped');
           r.next++;
-          if (r.next >= r.stops.length) { r.back = true; }
+          if (r.next >= r.stops.length) r.back = true;
         }
         continue;
       }
       if (r.back) {
         r.d -= r.speed * 2.4 * dt;
-        r.tag.textContent = 'vuelve';
+        label(r, rand(38, 46), null, '→ Depósito');
         setRow(r, 'Volviendo al depósito');
         if (r.d <= 0) { reset(r); r.delay = 2; }
       } else {
         r.d = Math.min(r.len, r.d + r.speed * dt);
         const target = r.at[r.next];
-        const mins = Math.max(1, Math.ceil((target - r.d) / r.speed / 1.2));
-        r.tag.textContent = `${mins} min`;
-        const eta = new Date(Date.now() + mins * 60000);
-        setRow(r, `Parada ${r.next + 1} · llega ${String(eta.getHours()).padStart(2, '0')}:${String(eta.getMinutes()).padStart(2, '0')}`);
+        const secs = Math.max(0, ((target - r.d) / r.speed) * 50);
+        label(r, Math.round(22 + r.speed * 1.6 + Math.sin(now / 900 + r.len) * 4), secs, `→ ${r.stops[r.next] ? r.next + 1 : ''}. ${r.dest[r.next]}`);
+        const eta = new Date(Date.now() + secs * 1000);
+        setRow(r, `${r.dest[r.next]} · ${String(eta.getHours()).padStart(2, '0')}:${String(eta.getMinutes()).padStart(2, '0')}`);
         if (r.d >= target) {
           r.d = target;
           r.stops[r.next].classList.add('dest');
           r.truck.classList.add('stopped');
-          r.tag.textContent = 'entregando';
+          label(r, 0, null, `En destino · ${r.dest[r.next]}`);
           setRow(r, `En destino · parada ${r.next + 1}`);
           r.pause = 1.4;
+          if (r.late > 4 && Math.random() < 0.5) showAlert(`⏱ ${r.name} viene ${r.late} min atrasado`);
         }
       }
       place(r);
